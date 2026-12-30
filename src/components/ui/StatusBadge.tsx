@@ -9,7 +9,7 @@ const styles: Record<ProjectStatusKind, { badge: string; dot: string }> = {
     badge: "border-[rgba(180,224,205,0.45)] text-ink",
     dot: "bg-[#7FBF9E]",
   },
-  architecture: {
+  "in-progress": {
     badge: "border-rose/60 text-rose-heading",
     dot: "bg-rose",
   },

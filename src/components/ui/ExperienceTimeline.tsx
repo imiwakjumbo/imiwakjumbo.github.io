@@ -1,22 +1,17 @@
+import Link from "next/link";
 import type { ExperienceRole } from "@/content/experience";
 
 type ExperienceTimelineProps = {
   roles: ExperienceRole[];
-  /** True for the compact homepage snapshot. */
-  compact?: boolean;
   /**
    * Heading level for role titles: h2 on the full experience page (roles are
    * top-level sections under the page h1), h3 when nested under a section
-   * heading such as the homepage career snapshot.
+   * heading such as the homepage experience preview.
    */
   headingLevel?: "h2" | "h3";
 };
 
-export function ExperienceTimeline({
-  roles,
-  compact = false,
-  headingLevel = "h3",
-}: ExperienceTimelineProps) {
+export function ExperienceTimeline({ roles, headingLevel = "h3" }: ExperienceTimelineProps) {
   const RoleHeading = headingLevel;
 
   return (
@@ -36,7 +31,7 @@ export function ExperienceTimeline({
               </RoleHeading>
               <p className="text-caption font-medium uppercase tracking-wide text-gold-light">
                 <time>{role.start}</time>
-                <span aria-hidden="true"> - </span>
+                <span aria-hidden="true"> to </span>
                 {role.end === "Present" ? <span>Present</span> : <time>{role.end}</time>}
               </p>
             </div>
@@ -55,19 +50,25 @@ export function ExperienceTimeline({
               )}
               <span className="text-ink-muted"> | {role.context}</span>
             </p>
-            {compact ? (
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted">
-                {role.bullets[0]}
-              </p>
-            ) : (
-              <ul className="mt-3 max-w-3xl list-disc space-y-2 pl-5 marker:text-rose">
-                {role.bullets.map((bullet) => (
-                  <li key={bullet} className="text-sm leading-relaxed text-ink-muted">
-                    {bullet}
-                  </li>
-                ))}
-              </ul>
-            )}
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-muted">
+              {role.summary}
+            </p>
+            <p className="mt-3">
+              <span className="text-caption font-semibold uppercase tracking-wide text-gold-light">
+                Related:{" "}
+              </span>
+              {role.related.map((link, linkIndex) => (
+                <span key={link.href}>
+                  {linkIndex > 0 ? <span aria-hidden="true"> · </span> : null}
+                  <Link
+                    href={link.href}
+                    className="text-sm text-ink-muted underline decoration-rose/50 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-ink"
+                  >
+                    {link.label}
+                  </Link>
+                </span>
+              ))}
+            </p>
           </article>
         </li>
       ))}

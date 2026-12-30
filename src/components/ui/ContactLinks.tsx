@@ -5,31 +5,28 @@ type ContactLinkItem = {
   detail: string;
   href: string;
   external: boolean;
-  hint: string;
 };
 
+/** Contact channel cards. Labels are transcribed verbatim from the copy master. */
 export function ContactLinks() {
   const items: ContactLinkItem[] = [
     {
-      label: "Email",
+      label: "Email me",
       detail: site.email,
       href: `mailto:${site.email}`,
       external: false,
-      hint: "For professional enquiries and collaboration.",
     },
     {
-      label: "LinkedIn",
-      detail: "linkedin.com/in/imiwak-jumbo",
-      href: site.social.linkedin,
-      external: true,
-      hint: "Professional profile and work history.",
-    },
-    {
-      label: "GitHub",
+      label: "Explore my GitHub",
       detail: "github.com/imiwakjumbo",
       href: site.social.github,
       external: true,
-      hint: "Source code and engineering projects.",
+    },
+    {
+      label: "Connect on LinkedIn",
+      detail: "linkedin.com/in/imiwak-jumbo",
+      href: site.social.linkedin,
+      external: true,
     },
   ];
 
@@ -50,7 +47,6 @@ export function ContactLinks() {
             <p className="mt-2 font-display text-lg font-semibold break-words text-ink">
               {item.detail}
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-ink-muted">{item.hint}</p>
           </a>
         </li>
       ))}

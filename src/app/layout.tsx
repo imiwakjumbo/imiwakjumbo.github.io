@@ -6,6 +6,7 @@ import { SkipLink } from "@/components/layout/SkipLink";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { BackToTop } from "@/components/layout/BackToTop";
+import { HashScroll } from "@/components/layout/HashScroll";
 import { site } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -85,6 +86,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: personJsonLd() }}
         />
         <SkipLink />
+        <HashScroll />
         <SiteHeader />
         <main id="main" tabIndex={-1} className="min-h-[60vh]">
           {children}

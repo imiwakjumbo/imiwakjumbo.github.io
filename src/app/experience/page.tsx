@@ -1,24 +1,25 @@
 import type { Metadata } from "next";
+import { BackLink } from "@/components/ui/BackLink";
 import { PageHero } from "@/components/ui/PageHero";
 import { ExperienceTimeline } from "@/components/ui/ExperienceTimeline";
-import { ContactCta } from "@/components/home/ContactCta";
-import { experience } from "@/content/experience";
+import { experience, experiencePage } from "@/content/experience";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = createPageMetadata({
   title: "Experience",
-  description:
-    "Professional experience of Imiwak Jumbo: six software engineering and healthcare data roles, from EHR data work at Helium Health to Atlanai.",
+  description: experiencePage.introduction,
   path: "/experience/",
 });
 
 export default function ExperiencePage() {
   return (
     <>
+      <BackLink label={experiencePage.backLabel} href="/" />
+
       <PageHero
         eyebrow="Experience"
-        title="Professional experience"
-        description="A progression through backend engineering, healthcare data systems and clinical AI evaluation. Role titles, employers and dates are preserved exactly from the CV."
+        title={experiencePage.h1}
+        description={experiencePage.introduction}
       />
 
       <section aria-label="Career timeline">
@@ -26,8 +27,6 @@ export default function ExperiencePage() {
           <ExperienceTimeline roles={experience} headingLevel="h2" />
         </div>
       </section>
-
-      <ContactCta />
     </>
   );
 }

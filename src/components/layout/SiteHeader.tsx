@@ -42,17 +42,19 @@ export function SiteHeader() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
 
-  const toggleLabel = menuOpen ? "Close menu" : "Open menu";
+  const toggleLabel = menuOpen ? "Close navigation menu" : "Open navigation menu";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line/70 bg-page/90 backdrop-blur">
+    <header
+      className="site-header sticky top-0 z-40 border-b border-line/70"
+      style={{ backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)" }}
+    >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5 md:h-20 md:px-8">
-        <Link
-          href="/"
-          className="font-display text-lg font-semibold text-ink md:text-xl"
-          aria-label="Imiwak Jumbo, home"
-        >
-          Imiwak Jumbo<span aria-hidden="true" className="text-rose">.</span>
+        <Link href="/#top" className="site-logo font-mono text-sm font-semibold text-ink md:text-[0.95rem]">
+          <span className="site-logo-text">
+            {"<Imiwak Jumbo />"}
+            <span aria-hidden="true" className="site-logo-cursor" />
+          </span>
         </Link>
 
         <nav aria-label="Primary" className="hidden lg:block">
@@ -64,9 +66,9 @@ export function SiteHeader() {
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={`rounded-md px-3 py-2 text-[0.9375rem] transition-colors duration-150 ${
+                    className={`nav-link rounded-md px-3 py-2 text-[0.9375rem] transition-colors duration-150 ${
                       active
-                        ? "text-rose-heading"
+                        ? "nav-link--active text-rose-heading"
                         : "text-ink-muted hover:text-ink"
                     }`}
                   >
@@ -162,14 +164,6 @@ export function SiteHeader() {
                 className="flex min-h-11 items-center rounded-md border border-line px-4 py-2 text-base text-ink"
               >
                 GitHub
-              </a>
-              <a
-                href={site.social.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-11 items-center rounded-md border border-line px-4 py-2 text-base text-ink"
-              >
-                LinkedIn
               </a>
             </li>
           </ul>

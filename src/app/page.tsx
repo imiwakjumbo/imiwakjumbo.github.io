@@ -9,7 +9,7 @@ import { ProjectCard } from "@/components/projects/ProjectCard";
 import { profile } from "@/content/profile";
 import { skills } from "@/content/skills";
 import { experience } from "@/content/experience";
-import { projects } from "@/content/projects";
+import { projects, projectsPage } from "@/content/projects";
 import { site } from "@/content/site";
 import { education } from "@/content/education";
 
@@ -36,21 +36,17 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-16 md:grid-cols-[0.9fr_1.1fr] md:px-8 md:py-24 lg:gap-16 lg:py-28">
           <SectionHeading
             id="home-about-heading"
-            eyebrow="About"
+            eyebrow={profile.home.aboutEyebrow}
             title={profile.aboutHeading}
-            description={
-              <p>{profile.aboutIntro}</p>
-            }
+            description={<p>{profile.aboutIntro}</p>}
           />
           <div className="max-w-xl">
-            <p className="text-ink-muted">
-              {profile.aboutParagraph}
-            </p>
+            <p className="text-ink-muted">{profile.aboutParagraph}</p>
             <Link
               href="/about/"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-gold-light underline decoration-gold-warm/60 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-ink"
+              className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-light underline decoration-gold-warm/60 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-ink"
             >
-              Read the full profile
+              {profile.home.aboutCta}
               <span aria-hidden="true">&rarr;</span>
             </Link>
           </div>
@@ -61,14 +57,9 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-20 lg:py-24">
           <SectionHeading
             id="home-skills-heading"
-            eyebrow="Expertise"
-            title="What I work with"
-            description={
-              <p>
-                Evidence-based skills grouped by capability, from backend engineering
-                and healthcare interoperability to AI evaluation.
-              </p>
-            }
+            eyebrow={profile.home.expertiseEyebrow}
+            title={profile.home.expertiseHeading}
+            description={<p>{profile.home.expertiseBody}</p>}
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {skills.map((category) => (
@@ -78,9 +69,9 @@ export default function HomePage() {
           <p className="mt-8">
             <Link
               href="/skills/"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-gold-light underline decoration-gold-warm/60 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-ink"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-light underline decoration-gold-warm/60 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-ink"
             >
-              Explore the full expertise breakdown
+              {profile.home.expertiseCta}
               <span aria-hidden="true">&rarr;</span>
             </Link>
           </p>
@@ -93,21 +84,28 @@ export default function HomePage() {
         <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-20 lg:py-24">
           <SectionHeading
             id="home-projects-heading"
-            eyebrow="Projects"
-            title="Selected engineering projects"
-            description={
-              <p>
-                Three healthcare technology projects, each with a detailed case study:
-                a clinical data-quality platform, an AI coding evaluation lab and a
-                public-health analytics architecture.
-              </p>
-            }
+            eyebrow={profile.home.projectsEyebrow}
+            title={profile.home.projectsHeading}
+            description={<p>{profile.home.projectsBody}</p>}
           />
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
-              <ProjectCard key={project.slug} project={project} />
+              <ProjectCard
+                key={project.slug}
+                project={project}
+                ctaLabel={projectsPage.cardAction}
+              />
             ))}
           </div>
+          <p className="mt-8">
+            <Link
+              href="/projects/"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-light underline decoration-gold-warm/60 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-ink"
+            >
+              {profile.home.projectsCta}
+              <span aria-hidden="true">&rarr;</span>
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -116,23 +114,23 @@ export default function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-6">
             <SectionHeading
               id="home-experience-heading"
-              eyebrow="Experience"
-              title="Career snapshot"
-              description={
-                <p>Six roles across healthcare data, backend engineering and AI evaluation.</p>
-              }
+              eyebrow={profile.home.experienceEyebrow}
+              title={profile.home.experienceHeading}
+              description={<p>{profile.home.experienceBody}</p>}
             />
-            <Link
-              href="/experience/"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-gold-light underline decoration-gold-warm/60 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-ink"
-            >
-              View the full timeline
-              <span aria-hidden="true">&rarr;</span>
-            </Link>
           </div>
           <div className="mt-10">
-            <ExperienceTimeline roles={recentRoles} compact />
+            <ExperienceTimeline roles={recentRoles} />
           </div>
+          <p className="mt-8">
+            <Link
+              href="/experience/"
+              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-light underline decoration-gold-warm/60 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-ink"
+            >
+              {profile.home.experienceCta}
+              <span aria-hidden="true">&rarr;</span>
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -140,20 +138,26 @@ export default function HomePage() {
 
       <section aria-labelledby="home-education-heading" className="bg-section/60">
         <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-16 md:grid-cols-[0.9fr_1.1fr] md:px-8 md:py-24 lg:gap-16 lg:py-28">
-          <SectionHeading id="home-education-heading" title="Education" />
+          <SectionHeading
+            id="home-education-heading"
+            title={profile.home.educationHeading}
+            description={<p>{profile.home.educationBody}</p>}
+          />
           <div>
             <ul className="space-y-4">
               {education.map((entry) => (
                 <li
                   key={entry.sortKey}
-                  className="rounded-xl border border-line bg-surface p-5"
+                  className="card-hover rounded-xl border border-line bg-surface p-5"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <h3 className="font-display text-lg font-semibold text-ink">
                       {entry.award}
                     </h3>
                     <p className="text-caption font-medium uppercase tracking-wide text-gold-light">
-                      {entry.start} - {entry.end}
+                      <time>{entry.start}</time>
+                      <span aria-hidden="true"> to </span>
+                      <time>{entry.end}</time>
                     </p>
                   </div>
                   <p className="mt-1 text-sm text-ink-muted">
@@ -165,9 +169,9 @@ export default function HomePage() {
             <p className="mt-6">
               <Link
                 href="/education/"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-gold-light underline decoration-gold-warm/60 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-ink"
+                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-gold-light underline decoration-gold-warm/60 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-ink"
               >
-                Education and certifications
+                {profile.home.educationCta}
                 <span aria-hidden="true">&rarr;</span>
               </Link>
             </p>

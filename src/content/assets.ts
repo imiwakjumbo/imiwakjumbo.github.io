@@ -7,8 +7,8 @@
  * be swapped or retouched accidentally.
  *
  * Portrait roles (owner decision, 2026-12-31 follow-up): the formal studio
- * portrait is the homepage hero image; the office photograph is retained in
- * the repository but is no longer displayed on the site.
+ * portrait is the homepage hero image; the approved office photograph is the
+ * supporting portrait on the About page.
  */
 
 export type PortraitAsset = {
@@ -37,19 +37,16 @@ const studioPortrait: PortraitAsset = {
 /** Homepage hero portrait (the approved formal studio photograph). */
 export const heroPortrait: PortraitAsset = studioPortrait;
 
-/** About section portrait. */
-export const aboutPortrait: PortraitAsset = studioPortrait;
-
-/**
- * Retained in the repository for future use, currently not displayed.
- * Sourced from the approved office photograph.
- */
+/** The approved office photograph, used as the About page supporting portrait. */
 export const officePortrait: PortraitAsset = {
   file: "/images/portraits/imiwak-office.jpeg",
   alt: "Imiwak Jumbo in a fuchsia pantsuit at a wooden office desk, hands resting on the desktop, with a bright window, brown curtains and pink flowers behind her.",
   width: 1122,
   height: 1402,
 };
+
+/** About page supporting portrait (the approved office photograph). */
+export const aboutPortrait: PortraitAsset = officePortrait;
 
 export const projectAssets = {
   medlattice: {

@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { TechnologyChip } from "@/components/ui/TechnologyChip";
+import { skillHref } from "@/content/skills";
 import type { SkillCategory } from "@/content/skills";
 
 type ExpertiseCardProps = {
@@ -32,7 +34,8 @@ export function ExpertiseCard({
         {items.map((item) => (
           <li key={item.name}>
             <TechnologyChip
-              label={item.qualifier ? `${item.name} (${item.qualifier})` : item.name}
+              label={item.name}
+              href={skillHref(item.name)}
               variant={item.level === "developing" ? "gold" : "default"}
             />
           </li>
@@ -43,6 +46,15 @@ export function ExpertiseCard({
           </li>
         ) : null}
       </ul>
+      <p className="mt-auto pt-5">
+        <Link
+          href={`/skills/${category.id}/`}
+          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-rose-heading underline decoration-rose/50 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-ink"
+        >
+          {category.readMore}
+          <span aria-hidden="true">&rarr;</span>
+        </Link>
+      </p>
     </article>
   );
 }

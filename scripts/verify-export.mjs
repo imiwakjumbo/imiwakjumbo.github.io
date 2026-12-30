@@ -7,7 +7,7 @@
  *  - every page carries title, description, canonical, Open Graph and
  *    Twitter metadata, plus exactly one h1,
  *  - every local resource referenced by the HTML resolves to a file in out/,
- *  - the VECTORA repository URL is never rendered as a link,
+ *  - the VECTORA repository URL is displayed as selectable text, never a link,
  *  - no em dash, phone pattern, credential pattern or unapproved email
  *    appears anywhere in the published text files,
  *  - sitemap.xml and robots.txt are present and correct.
@@ -48,16 +48,23 @@ const SECRET_PATTERNS = [
 const EMAIL_PATTERN = /\b[\w.+-]+@[\w-]+\.[\w.]+\b/g;
 
 const ROUTES = [
-  { path: "index.html", titleIncludes: "Imiwak Jumbo", h1: "Imiwak Jumbo" },
+  { path: "index.html", titleIncludes: "Imiwak Jumbo" },
   { path: "about/index.html", titleIncludes: "About" },
-  { path: "skills/index.html", titleIncludes: "Expertise" },
+  { path: "principles/index.html", titleIncludes: "Engineering principles" },
+  { path: "skills/index.html", titleIncludes: "Technical expertise" },
+  { path: "skills/engineering-apis/index.html", titleIncludes: "Engineering and APIs" },
+  { path: "skills/frontend-interaction/index.html", titleIncludes: "Frontend and interaction" },
+  { path: "skills/data-analytics/index.html", titleIncludes: "Data engineering and analytics" },
+  { path: "skills/healthcare-systems/index.html", titleIncludes: "Healthcare systems" },
+  { path: "skills/security-delivery/index.html", titleIncludes: "Security, reliability" },
+  { path: "skills/ai-evaluation/index.html", titleIncludes: "AI and machine learning evaluation" },
   { path: "experience/index.html", titleIncludes: "Experience" },
-  { path: "projects/index.html", titleIncludes: "Projects" },
+  { path: "projects/index.html", titleIncludes: "Engineering projects" },
   { path: "projects/medlattice/index.html", titleIncludes: "MedLattice" },
   { path: "projects/medcode-assurance-lab/index.html", titleIncludes: "MedCode" },
   { path: "projects/vectora/index.html", titleIncludes: "VECTORA" },
   { path: "education/index.html", titleIncludes: "Education" },
-  { path: "publications/index.html", titleIncludes: "Research" },
+  { path: "publications/index.html", titleIncludes: "Publications" },
   { path: "contact/index.html", titleIncludes: "Contact" },
 ];
 
@@ -137,7 +144,14 @@ const sitemap = readFileSync(join(OUT, "sitemap.xml"), "utf8");
 const expectedUrls = [
   `${SITE_URL}`,
   `${SITE_URL}/about/`,
+  `${SITE_URL}/principles/`,
   `${SITE_URL}/skills/`,
+  `${SITE_URL}/skills/engineering-apis/`,
+  `${SITE_URL}/skills/frontend-interaction/`,
+  `${SITE_URL}/skills/data-analytics/`,
+  `${SITE_URL}/skills/healthcare-systems/`,
+  `${SITE_URL}/skills/security-delivery/`,
+  `${SITE_URL}/skills/ai-evaluation/`,
   `${SITE_URL}/experience/`,
   `${SITE_URL}/projects/`,
   `${SITE_URL}/projects/medlattice/`,
@@ -182,38 +196,62 @@ for (const file of htmlFiles) {
       fail(`${relative(OUT, file)}: anchor target #${anchor[1]} does not exist`);
     }
   }
+  // ids used by cross-page fragment anchors (skill badges, principle cards)
+  for (const anchor of html.matchAll(/href="(\/[^"#]*)#([^"]+)"/g)) {
+    const target = resolveLocalPath(anchor[1]);
+    if (!existsSync(target)) {
+      fail(`${relative(OUT, file)}: fragment link ${anchor[1]}#${anchor[2]} targets a missing page`);
+      continue;
+    }
+    const targetHtml = readFileSync(target, "utf8");
+    if (!targetHtml.includes(`id="${anchor[2]}"`)) {
+      fail(`${relative(OUT, file)}: fragment target ${anchor[1]}#${anchor[2]} does not exist on the destination page`);
+    }
+  }
 }
 ok(`${checkedRefs} local resource references across ${htmlFiles.length} pages resolve`);
 
-console.log("\n[4] VECTORA repository link policy");
-// The owner decided (31 December 2026) that the VECTORA repository address is
-// displayed as the intended destination with a clear coming-soon status,
-// because the repository is being developed separately and is expected to
-// become public later. The link must be present but never presented as a
-// verified or completed public repository.
+console.log("\n[4] VECTORA repository display policy");
+// Owner decision (copy master v1.0): VECTORA is locally implemented and
+// tested, but its GitHub repository is not yet publicly accessible. While the
+// destination returns 404, the exact stored URL is shown as selectable
+// nonlinked text under an "Intended GitHub repository" label with a
+// publication-in-progress status. No page may render it as an href.
 {
   const vectoraFile = join(OUT, "projects/vectora/index.html");
   const vectoraHtml = readFileSync(vectoraFile, "utf8");
-  if (!vectoraHtml.includes(`href="${VECTORA_URL}"`)) {
-    fail("VECTORA case study does not render the repository address as a link");
-  } else if (!vectoraHtml.includes("Repository coming soon")) {
-    fail("VECTORA case study links the repository without the coming-soon status");
+  if (!vectoraHtml.includes(VECTORA_URL)) {
+    fail("VECTORA case study does not display the repository address");
+  } else if (vectoraHtml.includes(`href="${VECTORA_URL}"`)) {
+    fail("VECTORA case study renders the repository address as a link while it returns 404");
+  } else if (!vectoraHtml.includes("Intended GitHub repository")) {
+    fail("VECTORA case study is missing the Intended GitHub repository label");
+  } else if (!vectoraHtml.includes("Repository publication in progress")) {
+    fail("VECTORA case study is missing the publication-in-progress status");
   } else {
-    ok("VECTORA repository link rendered with a coming-soon status");
+    ok("VECTORA repository shown as selectable text with publication-in-progress status");
   }
   const projectsHtml = readFileSync(join(OUT, "projects/index.html"), "utf8");
-  if (!projectsHtml.includes(`href="${VECTORA_URL}"`) || !projectsHtml.includes("Repository coming soon")) {
-    fail("VECTORA project card must show the repository link with its coming-soon status");
+  if (!projectsHtml.includes("Locally implemented and tested")) {
+    fail("VECTORA project card is missing its locally implemented and tested status");
+  } else if (projectsHtml.includes(`href="${VECTORA_URL}"`)) {
+    fail("VECTORA project card renders the repository address as a link while it returns 404");
   } else {
-    ok("VECTORA project card shows the repository link with a coming-soon status");
+    ok("VECTORA project card shows the honest status without a repository link");
+  }
+  const homePageHtml = readFileSync(join(OUT, "index.html"), "utf8");
+  if (homePageHtml.includes(`href="${VECTORA_URL}"`)) {
+    fail("homepage links the VECTORA repository while it returns 404");
+  } else {
+    ok("homepage never links the VECTORA repository");
   }
   for (const file of htmlFiles) {
     const html = readFileSync(file, "utf8");
-    if (/VECTORA[^<]{0,120}(verified public repository|active public repository|completed public repository)/i.test(html)) {
-      fail(`${relative(OUT, file)} describes the VECTORA repository as verified, active or completed`);
+    if (/VECTORA[^<]{0,120}(verified public repository|active public repository|completed public repository|published repository)/i.test(html)) {
+      fail(`${relative(OUT, file)} describes the VECTORA repository as verified, active or published`);
     }
   }
-  ok("VECTORA repository never described as verified, active or completed");
+  ok("VECTORA repository never described as verified, active or published");
 }
 
 console.log("\n[5] Published text scan (dash, phone, secrets, email)");

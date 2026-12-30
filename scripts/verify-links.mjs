@@ -4,11 +4,11 @@
  *
  *  - every internal link in every generated page resolves to a file in out/,
  *  - every external link that is rendered resolves over the network,
- *  - the VECTORA repository is a documented temporary exception: the owner
- *    displays the intended address with a coming-soon status while the
- *    repository is being developed separately. Its HTTP 404 is recorded as
- *    an expected state, not a build failure, and the coming-soon status must
- *    be present next to the link.
+ *  - the VECTORA repository address is displayed as selectable nonlinked
+ *    text with a publication-in-progress status while its destination
+ *    returns 404; no page may render it as an href. If the destination
+ *    becomes reachable, this script fails so the stored URL can be switched
+ *    into a real repository button.
  *
  * Network failures are reported, never hidden. LinkedIn answers automated
  * requests with HTTP 999 (bot wall); that is reported as reachable with a
@@ -111,37 +111,33 @@ for (const href of internalLinks.keys()) {
 ok(`${internalChecked} unique internal links resolve`);
 
 console.log("\n[2] External links");
-// Documented temporary exception: the VECTORA repository is in development
-// elsewhere; the owner chose to display the intended address now.
-const EXPECTED_TEMPORARY_404 = new Set([VECTORA_URL]);
 for (const [href, count] of externalLinks) {
   const { status, finalUrl, error } = await fetchStatus(href);
   if (status >= 200 && status < 400) {
     ok(`${href} (${status})`);
   } else if (status === 999 && href.includes("linkedin.com")) {
     note(`${href} reachable but returns 999 to automated requests (LinkedIn bot wall), linked ${count} time(s)`);
-  } else if (status === 404 && EXPECTED_TEMPORARY_404.has(href)) {
-    const vectoraHtml = readFileSync(join(OUT, "projects/vectora/index.html"), "utf8");
-    if (vectoraHtml.includes("Repository coming soon")) {
-      note(`${href} currently 404 as expected (repository in development, displayed with a coming-soon status)`);
-    } else {
-      fail(`${href} is 404 and the VECTORA page lacks the coming-soon status`);
-    }
   } else {
     fail(`external link ${href} returned ${status}${error ? ` (${error})` : ""}${finalUrl !== href ? ` after redirect to ${finalUrl}` : ""}`);
   }
 }
 
-console.log("\n[3] VECTORA repository recheck");
+console.log("\n[3] VECTORA repository display policy recheck");
+if (externalLinks.has(VECTORA_URL)) {
+  fail(`${VECTORA_URL} is rendered as a link; it must be selectable text while it returns 404`);
+}
 const vectora = await fetchStatus(VECTORA_URL);
+const vectoraHtml = readFileSync(join(OUT, "projects/vectora/index.html"), "utf8");
 if (vectora.status === 404) {
-  note("VECTORA repository still 404 (development in progress by the separate engineering effort); link displayed with coming-soon status as intended.");
+  if (vectoraHtml.includes(VECTORA_URL) && vectoraHtml.includes("Repository publication in progress")) {
+    note("VECTORA repository still 404; the address is displayed as selectable text with the publication-in-progress status, as intended.");
+  } else {
+    fail("VECTORA repository is 404 but the case study lacks the displayed address or publication-in-progress status.");
+  }
 } else if (vectora.status >= 200 && vectora.status < 400) {
-  note(
-    `VECTORA repository is now reachable (${vectora.status}). Consider updating the coming-soon status copy once publication is confirmed.`
-  );
+  fail(`VECTORA repository is now reachable (${vectora.status}). Switch the exact stored URL into a clickable repository button.`);
 } else {
-  note(`VECTORA repository returned ${vectora.status}; keeping the coming-soon status.`);
+  note(`VECTORA repository returned ${vectora.status}; keeping the selectable-text display.`);
 }
 
 console.log("");

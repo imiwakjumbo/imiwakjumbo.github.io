@@ -1,60 +1,50 @@
 import type { Metadata } from "next";
+import { BackLink } from "@/components/ui/BackLink";
 import { PageHero } from "@/components/ui/PageHero";
-import { PublicationPlaceholder } from "@/components/ui/PublicationPlaceholder";
-import { ContactCta } from "@/components/home/ContactCta";
-import {
-  orcidPlaceholder,
-  publicationPlaceholders,
-  publicationsNote,
-} from "@/content/publications";
+import { publicationsPage } from "@/content/publications";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Research and Publications",
-  description:
-    "Research and technical publications by Imiwak Jumbo. Publication details will be listed here once they are published and confirmed.",
+  title: "Publications",
+  description: publicationsPage.introduction,
   path: "/publications/",
 });
 
 export default function PublicationsPage() {
   return (
     <>
+      <BackLink label={publicationsPage.backLabel} href="/" />
+
       <PageHero
-        eyebrow="Research and publications"
-        title="Research & Technical Publications"
-        description="Details forthcoming. This page reserves space for genuine publications; nothing is invented to fill it."
+        title={publicationsPage.h1}
+        description={publicationsPage.introduction}
       />
 
       <section aria-labelledby="publications-heading">
         <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-20">
-          <h2 id="publications-heading" className="text-section-title text-ink">
-            Details forthcoming
-          </h2>
-          <div aria-hidden="true" className="gold-rule mt-4 h-[2px] w-16 rounded-full" />
-          <p className="mt-5 max-w-2xl text-ink-muted">{publicationsNote}</p>
-
-          <ul className="mt-8 max-w-2xl space-y-4">
-            {publicationPlaceholders.map((entry) => (
-              <PublicationPlaceholder key={entry.title} entry={entry} />
-            ))}
-          </ul>
-
-          <div className="mt-8 max-w-2xl rounded-xl border border-line bg-surface p-6">
-            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-gold-light">
-              Research identifiers
-            </h3>
-            <p className="mt-3 text-sm text-ink-muted">
-              {orcidPlaceholder}
+          <div className="max-w-2xl rounded-2xl border border-line bg-surface p-6 md:p-8">
+            <h2 id="publications-heading" className="font-display text-xl font-semibold text-ink">
+              {publicationsPage.cardHeading}
+            </h2>
+            <p className="mt-3 leading-relaxed text-ink-muted">{publicationsPage.cardBody}</p>
+            <p className="mt-5 inline-flex items-center rounded-full border border-line px-3 py-1 text-caption text-ink-muted">
+              {publicationsPage.status}
             </p>
-            <p className="mt-2 text-caption leading-relaxed text-ink-muted">
-              The ORCID identifier will be published as plain text, and linked only
-              once the exact value is supplied and confirmed.
+          </div>
+
+          <div className="mt-8 max-w-2xl rounded-2xl border border-line bg-section/70 p-6 md:p-8">
+            <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-gold-light">
+              {publicationsPage.orcidLabel}
+            </h2>
+            <p className="mt-3 font-mono text-sm text-ink-muted">
+              {publicationsPage.orcidPlaceholder}
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+              {publicationsPage.orcidStatus}
             </p>
           </div>
         </div>
       </section>
-
-      <ContactCta />
     </>
   );
 }

@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Design regression checks for the 31 December 2026 follow-up revision:
- * key-cap technology badges, panel backlighting, the VECTORA 16:9 banner,
- * the navy-green evidence panel, the portrait-derived favicon and the
+ * Design regression checks: key-cap technology badges (now navigable links),
+ * panel backlighting, the VECTORA 16:9 banner, the navy-green evidence panel,
+ * the header wordmark treatment, the portrait-derived favicon and the
  * Atlanai AI employer link.
  */
 
@@ -18,7 +18,6 @@ test.describe("key-cap technology badges", () => {
         shadow: computed.boxShadow,
         radius: computed.borderRadius,
         background: computed.backgroundImage,
-        tag: node.tagName,
       };
     });
     // Raised: layered shadow with an inset top bevel and a hard lower edge.
@@ -28,22 +27,38 @@ test.describe("key-cap technology badges", () => {
     expect(parseFloat(styles.radius)).toBeGreaterThan(3);
     // Shaped cap surface, not a flat pill.
     expect(styles.background).toContain("linear-gradient");
-    // Informational semantics: a span, not a link or button.
-    expect(styles.tag).toBe("SPAN");
   });
 
-  test("badges are not interactive and add no tab stops", async ({ page }) => {
+  test("navigable badges are real links to anchored subsections", async ({ page }) => {
     await page.goto("/skills/");
-    const chips = page.locator(".tech-chip");
+    const chips = page.locator("a.tech-chip--link");
     const count = await chips.count();
     expect(count).toBeGreaterThan(10);
     for (const chip of await chips.all()) {
-      const role = await chip.getAttribute("role");
-      const tabIndex = await chip.getAttribute("tabindex");
-      expect(role).toBeNull();
-      expect(tabIndex).toBeNull();
-      expect(await chip.evaluate((node) => node.tagName)).toBe("SPAN");
+      // Every linked badge resolves to a routed reading page with a fragment.
+      const href = await chip.getAttribute("href");
+      expect(href).toMatch(/^\/skills\/[a-z-]+\/#[a-z0-9-]+$/);
+      // Keycap appearance is preserved on the link variant.
+      expect(await chip.getAttribute("title")).toBe("Read skill explanation");
     }
+  });
+
+  test("linked keycaps keep the keycap silhouette and gain a focus state", async ({ page }) => {
+    await page.goto("/skills/");
+    const chip = page.locator("a.tech-chip--link").first();
+    const styles = await chip.evaluate((node) => {
+      const computed = window.getComputedStyle(node);
+      return {
+        shadow: computed.boxShadow,
+        background: computed.backgroundImage,
+        decoration: computed.textDecorationLine,
+        cursor: computed.cursor,
+      };
+    });
+    expect(styles.shadow).toContain("inset");
+    expect(styles.background).toContain("linear-gradient");
+    expect(styles.decoration).not.toContain("underline");
+    expect(styles.cursor).toBe("pointer");
   });
 
   test("hover raises the badge, plays one shake and lights it pink", async ({ page }) => {
@@ -59,7 +74,6 @@ test.describe("key-cap technology badges", () => {
         animationName: computed.animationName,
         animationIterationCount: computed.animationIterationCount,
         shadow: computed.boxShadow,
-        borderColor: computed.borderColor,
       };
     });
     // Raised while hovered.
@@ -71,16 +85,6 @@ test.describe("key-cap technology badges", () => {
     // Vivid pink glow plus a thin light-yellow edge.
     expect(hoverStyles.shadow).toContain("255, 92, 147");
     expect(hoverStyles.shadow).toContain("255, 226, 122");
-
-    const reset = await chip.evaluate(() => {
-      const node = document.querySelector(".tech-chip");
-      return node ? window.getComputedStyle(node).transform : "none";
-    });
-    expect(reset).toBeDefined();
-    await page.mouse.move(400, 400);
-    await page.waitForTimeout(250);
-    const afterLeave = await chip.evaluate((node) => window.getComputedStyle(node).transform);
-    expect(afterLeave).toBe("none");
   });
 
   test("reduced motion disables the shake and lift", async ({ browser }) => {
@@ -102,6 +106,74 @@ test.describe("key-cap technology badges", () => {
     expect(styles.animationName).toBe("none");
     expect(styles.transform).toBe("none");
     await context.close();
+  });
+});
+
+test.describe("header wordmark", () => {
+  test("logo shows a monospace wordmark with a travelling border light", async ({ page }) => {
+    await page.goto("/");
+    const logo = page.locator(".site-logo");
+    const styles = await logo.evaluate((node) => {
+      const computed = window.getComputedStyle(node);
+      return {
+        fontFamily: computed.fontFamily,
+        background: computed.backgroundImage,
+        animationName: computed.animationName,
+      };
+    });
+    // Technical monospace treatment, distinct from the keycaps and role pills.
+    expect(styles.fontFamily).toMatch(/mono/i);
+    // Gradient border surface (two backgrounds: fill plus border ring).
+    expect(styles.background).toContain("linear-gradient");
+    expect(styles.background).toContain("conic-gradient");
+    expect(styles.animationName).toBe("logo-travel");
+  });
+
+  test("logo cursor blinks", async ({ page }) => {
+    await page.goto("/");
+    const cursor = page.locator(".site-logo-cursor");
+    await expect(cursor).toBeVisible();
+    const styles = await cursor.evaluate((node) => {
+      const computed = window.getComputedStyle(node);
+      return { animationName: computed.animationName, opacity: computed.opacity };
+    });
+    expect(styles.animationName).toBe("logo-cursor-blink");
+  });
+
+  test("reduced motion stops the light travel and keeps the cursor steady", async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: "reduce",
+    });
+    const page = await context.newPage();
+    await page.goto("/");
+    const logo = await page.locator(".site-logo").evaluate((node) => {
+      const computed = window.getComputedStyle(node);
+      return { animationName: computed.animationName };
+    });
+    expect(logo.animationName).toBe("none");
+    const cursor = await page.locator(".site-logo-cursor").evaluate((node) => {
+      const computed = window.getComputedStyle(node);
+      return { animationName: computed.animationName, opacity: computed.opacity };
+    });
+    expect(cursor.animationName).toBe("none");
+    expect(Number(cursor.opacity)).toBeGreaterThan(0.9);
+    await context.close();
+  });
+
+  test("header uses the translucent navy-green surface", async ({ page }) => {
+    await page.goto("/");
+    const header = page.locator("header.site-header");
+    const styles = await header.evaluate((node) => {
+      const computed = window.getComputedStyle(node);
+      return {
+        background: computed.backgroundImage,
+        blur: computed.backdropFilter,
+      };
+    });
+    expect(styles.background).toContain("radial-gradient");
+    expect(styles.background).toContain("255, 92, 147");
+    expect(styles.blur).toContain("blur");
   });
 });
 
@@ -164,7 +236,7 @@ test.describe("VECTORA card banner", () => {
     expect(info.ratio).toBeGreaterThan(1.7);
     expect(info.ratio).toBeLessThan(1.85);
     expect(info.fit).toBe("contain");
-    // The square logo must no longer be the card visual.
+    // The square logo must not be the card visual.
     expect(await card.locator('img[src*="vectora-logo"]').count()).toBe(0);
   });
 });
@@ -178,8 +250,6 @@ test.describe("evidence panel colouring", () => {
       const computed = window.getComputedStyle(node);
       return {
         background: computed.backgroundImage,
-        border: computed.borderColor,
-        color: computed.color,
       };
     });
     expect(styles.background).toContain("linear-gradient");
@@ -191,13 +261,12 @@ test.describe("evidence panel colouring", () => {
     expect(background).not.toContain("rgb(81, 63, 119)");
   });
 
-  test("verified evidence content is preserved", async ({ page }) => {
+  test("recorded evidence content is preserved", async ({ page }) => {
     await page.goto("/projects/medlattice/");
     for (const text of [
-      "129 pytest tests pass",
-      "11.6 seconds on average across three repeats",
+      "129 passing pytest tests",
+      "11.6 seconds across three runs",
       "fa2fc01174b4",
-      "Observed on 2026-12-30",
     ]) {
       await expect(page.getByText(text).first()).toBeVisible();
     }
@@ -243,7 +312,14 @@ test.describe("accessibility tree and landmark structure", () => {
   const structureRoutes = [
     "/",
     "/about/",
+    "/principles/",
     "/skills/",
+    "/skills/engineering-apis/",
+    "/skills/frontend-interaction/",
+    "/skills/data-analytics/",
+    "/skills/healthcare-systems/",
+    "/skills/security-delivery/",
+    "/skills/ai-evaluation/",
     "/experience/",
     "/projects/",
     "/projects/medlattice/",

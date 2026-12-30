@@ -1,3 +1,12 @@
+/** Education page copy, transcribed verbatim from the copy master. */
+export const educationPage = {
+  h1: "Education",
+  introduction:
+    "I bring together computer engineering, bioinformatics and microbiology. This progression supports my work with software systems, data processing and healthcare-specific requirements.",
+  certificationsHeading: "Professional certifications",
+  backLabel: "Back to Home",
+} as const;
+
 export type EducationEntry = {
   award: string;
   institution: string;

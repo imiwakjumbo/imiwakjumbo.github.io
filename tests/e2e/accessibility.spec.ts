@@ -4,7 +4,14 @@ import { expect, test } from "@playwright/test";
 const routes = [
   "/",
   "/about/",
+  "/principles/",
   "/skills/",
+  "/skills/engineering-apis/",
+  "/skills/frontend-interaction/",
+  "/skills/data-analytics/",
+  "/skills/healthcare-systems/",
+  "/skills/security-delivery/",
+  "/skills/ai-evaluation/",
   "/experience/",
   "/projects/",
   "/projects/medlattice/",
@@ -75,6 +82,24 @@ test.describe("keyboard navigation", () => {
     });
     expect(outline).not.toBe("none/0px");
     expect(outline).not.toBe("");
+  });
+
+  test("linked keycap badges show a clear focus state", async ({ page }) => {
+    await page.goto("/skills/");
+    const chip = page.locator("a.tech-chip--link").first();
+    await chip.focus();
+    const outline = await chip.evaluate((node) => {
+      const style = window.getComputedStyle(node);
+      return `${style.outlineStyle}/${style.outlineWidth}`;
+    });
+    expect(outline).not.toBe("none/0px");
+  });
+
+  test("principle cards are focusable links with visible text", async ({ page }) => {
+    await page.goto("/about/");
+    const card = page.getByRole("link", { name: /Data quality first/ }).first();
+    await card.focus();
+    expect(await card.evaluate((node) => node === document.activeElement)).toBe(true);
   });
 });
 

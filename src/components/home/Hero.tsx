@@ -3,6 +3,7 @@ import { PortraitFrame } from "@/components/ui/PortraitFrame";
 import { TechnologyChip } from "@/components/ui/TechnologyChip";
 import { heroPortrait } from "@/content/assets";
 import { profile } from "@/content/profile";
+import { skillHref } from "@/content/skills";
 import { site } from "@/content/site";
 
 function GitHubIcon() {
@@ -40,7 +41,7 @@ function EmailIcon() {
 
 export function Hero() {
   return (
-    <section aria-labelledby="hero-name" className="overflow-hidden">
+    <section id="top" aria-labelledby="hero-name" className="overflow-hidden">
       <div className="mx-auto max-w-[1200px] px-5 pb-14 pt-12 md:px-8 md:pb-20 md:pt-16 lg:pb-24 lg:pt-20">
         <div className="hero-panel p-6 sm:p-8 md:p-10 lg:p-12">
           <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
@@ -80,7 +81,7 @@ export function Hero() {
               <ul className="mt-8 flex flex-wrap gap-2" aria-label="Core technologies">
                 {profile.heroChips.map((chip) => (
                   <li key={chip}>
-                    <TechnologyChip label={chip} variant="outline" />
+                    <TechnologyChip label={chip} variant="outline" href={skillHref(chip)} />
                   </li>
                 ))}
               </ul>

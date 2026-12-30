@@ -12,9 +12,13 @@ test.describe("mobile navigation", () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto("/");
-    const toggle = page.getByRole("button", { name: "Open menu" });
+    const toggle = page.getByRole("button", { name: "Open navigation menu" });
     await expect(toggle).toBeVisible();
     await toggle.click();
+    // The accessible label switches to the close state while the menu is open.
+    await expect(
+      page.getByRole("button", { name: "Close navigation menu" })
+    ).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Mobile" })).toBeVisible();
     await expect(
       page.getByRole("link", { name: "Expertise", exact: true }).first()
@@ -24,7 +28,10 @@ test.describe("mobile navigation", () => {
     // Focus must return to the toggle, whose label is back to its closed state.
     const focusedOnToggle = await page.evaluate(() => {
       const active = document.activeElement;
-      return active?.tagName === "BUTTON" && active.getAttribute("aria-label") === "Open menu";
+      return (
+        active?.tagName === "BUTTON" &&
+        active.getAttribute("aria-label") === "Open navigation menu"
+      );
     });
     expect(focusedOnToggle).toBe(true);
     await context.close();
@@ -34,12 +41,14 @@ test.describe("mobile navigation", () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto("/");
-    await page.getByRole("button", { name: "Open menu" }).click();
+    await page.getByRole("button", { name: "Open navigation menu" }).click();
     await page
       .getByRole("navigation", { name: "Mobile" })
       .getByRole("link", { name: "Projects", exact: true })
       .click();
-    await expect(page.getByRole("heading", { level: 1, name: "Selected engineering projects" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Selected engineering projects" })
+    ).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Mobile" })).toBeHidden();
     await context.close();
   });
@@ -48,7 +57,9 @@ test.describe("mobile navigation", () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto("/");
-    const box = await page.getByRole("button", { name: "Open menu" }).boundingBox();
+    const box = await page
+      .getByRole("button", { name: "Open navigation menu" })
+      .boundingBox();
     expect(box).not.toBeNull();
     expect(box!.height).toBeGreaterThanOrEqual(44);
     expect(box!.width).toBeGreaterThanOrEqual(44);
@@ -69,10 +80,18 @@ test.describe("no horizontal overflow at small viewports", () => {
       for (const route of [
         "/",
         "/about/",
+        "/principles/",
         "/skills/",
+        "/skills/engineering-apis/",
+        "/skills/frontend-interaction/",
+        "/skills/data-analytics/",
+        "/skills/healthcare-systems/",
+        "/skills/security-delivery/",
+        "/skills/ai-evaluation/",
         "/experience/",
         "/projects/",
         "/projects/medlattice/",
+        "/projects/medcode-assurance-lab/",
         "/projects/vectora/",
         "/education/",
         "/publications/",
