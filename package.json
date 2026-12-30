@@ -1,0 +1,40 @@
+{
+  "name": "imiwakjumbo.github.io",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Imiwak Jumbo professional engineering portfolio. Static Next.js site published at https://imiwakjumbo.github.io/.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "verify:content": "node scripts/verify-content.mjs",
+    "verify:export": "node scripts/verify-export.mjs",
+    "verify:links": "node scripts/verify-links.mjs",
+    "test:e2e": "playwright test",
+    "verify": "npm run lint && npm run typecheck && npm run verify:content && npm run build && npm run verify:export && npm run verify:links && npm run test:e2e"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "6.0.3",
+    "@fontsource-variable/inter": "6.0.2",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "postcss": "8.5.35",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
