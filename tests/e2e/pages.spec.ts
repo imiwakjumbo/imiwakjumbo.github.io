@@ -37,8 +37,13 @@ test.describe("homepage hero", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "IMIWAK JUMBO" })
     ).toBeVisible();
+    const roleBadges = page.locator(".role-badge");
+    await expect(roleBadges).toHaveCount(3);
+    await expect(roleBadges.nth(0)).toHaveText("SOFTWARE & AI ENGINEER");
+    await expect(roleBadges.nth(1)).toHaveText("FULL-STACK DEVELOPER");
+    await expect(roleBadges.nth(2)).toHaveText("DATA ANALYTICS");
     await expect(
-      page.getByText("Software & AI Engineer | Backend Systems | Data Analytics")
+      page.getByRole("list", { name: "Professional roles" })
     ).toBeVisible();
     await expect(
       page.getByText(
@@ -55,6 +60,33 @@ test.describe("homepage hero", () => {
     );
     for (const chip of ["Python", "FastAPI", "TypeScript", "PostgreSQL", "Healthcare Analytics"]) {
       await expect(page.locator("main").getByText(chip, { exact: true }).first()).toBeVisible();
+    }
+  });
+
+  test("hero contact badges carry the exact destinations", async ({ page }) => {
+    await page.goto("/");
+    const contacts = page.getByRole("list", { name: "Contact links" });
+
+    const github = contacts.getByRole("link", { name: "GitHub", exact: true });
+    await expect(github).toHaveAttribute("href", "https://github.com/imiwakjumbo");
+    await expect(github).toHaveAttribute("target", "_blank");
+    await expect(github).toHaveAttribute("rel", "noopener noreferrer");
+
+    const linkedin = contacts.getByRole("link", { name: "LinkedIn", exact: true });
+    await expect(linkedin).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/in/imiwak-jumbo"
+    );
+    await expect(linkedin).toHaveAttribute("target", "_blank");
+    await expect(linkedin).toHaveAttribute("rel", "noopener noreferrer");
+
+    const email = contacts.getByRole("link", { name: "Email", exact: true });
+    await expect(email).toHaveAttribute("href", "mailto:imiwakjumbo.tech@gmail.com");
+
+    // Each contact badge shows an inline icon plus its label.
+    for (const name of ["GitHub", "LinkedIn", "Email"]) {
+      const badge = contacts.getByRole("link", { name, exact: true });
+      await expect(badge.locator("svg")).toHaveCount(1);
     }
   });
 

@@ -2,7 +2,9 @@ export const profile = {
   /** Hero display name, uppercase by owner decision (2026-12-31 follow-up). */
   heroName: "IMIWAK JUMBO",
   /** Professional headline, exact wording specified by the owner. */
-  headline: "Software & AI Engineer | Backend Systems | Data Analytics",
+  headline: "Software & AI Engineer | Full-Stack Developer | Data Analytics",
+  /** Role badges displayed in the hero, exact owner-specified labels. */
+  heroRoles: ["SOFTWARE & AI ENGINEER", "FULL-STACK DEVELOPER", "DATA ANALYTICS"],
   location: "Colchester, United Kingdom",
   /** Hero introductory paragraph, exact wording specified by the owner. */
   heroLede:

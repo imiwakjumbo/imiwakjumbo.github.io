@@ -1,7 +1,7 @@
 export const site = {
   name: "Imiwak Jumbo",
   /** Professional identity, software engineering first. */
-  title: "Software & AI Engineer | Backend Systems | Data Analytics",
+  title: "Software & AI Engineer | Full-Stack Developer | Data Analytics",
   location: "Colchester, United Kingdom",
   url: "https://imiwakjumbo.github.io",
   description:

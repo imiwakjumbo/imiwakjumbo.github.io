@@ -57,7 +57,7 @@ test.describe("mobile navigation", () => {
 });
 
 test.describe("no horizontal overflow at small viewports", () => {
-  for (const width of [320, 375, 390, 768]) {
+  for (const width of [320, 375, 390, 768, 1024, 1280]) {
     test(`width ${width}px has no horizontal scroll`, async ({ browser }) => {
       const isMobileWidth = width < 768;
       const context = await browser.newContext({

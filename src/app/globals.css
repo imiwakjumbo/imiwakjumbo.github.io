@@ -118,6 +118,36 @@
     .card-hover:hover {
       transform: none !important;
     }
+
+    /* Hero role badges: shown immediately, no entrance or sweep. */
+    .role-badge {
+      animation: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+    }
+
+    .role-badges::after {
+      animation: none !important;
+      content: none !important;
+    }
+
+    /* Contact badges: illumination without the lift. */
+    .contact-badge:hover,
+    .contact-badge:focus-visible {
+      transform: none !important;
+    }
+
+    /* Portrait: keep the ambient glow, drop the pulse and lift. */
+    .hero-portrait,
+    .hero-portrait:hover {
+      transform: none !important;
+      animation: none !important;
+    }
+
+    .hero-portrait:hover::before {
+      animation: none !important;
+    }
   }
 }
 
@@ -215,4 +245,248 @@
 .evidence-panel {
   background-image: linear-gradient(155deg, #102c32 0%, #173b3b 52%, #235047 100%);
   border: 1px solid rgb(180 224 205 / 0.22);
+}
+
+/*
+ * Unified hero panel: layered navy-green gradient with restrained ambient
+ * lighting, a fine pink-to-yellow gradient border and layered shadows.
+ * The border is the classic two-background technique: the first layer is
+ * clipped to the border box (gradient ring), the rest to the padding box.
+ */
+.hero-panel {
+  border: 1px solid transparent;
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(52rem 30rem at 6% -12%, rgb(255 92 147 / 0.1), transparent 60%)
+      padding-box,
+    radial-gradient(46rem 34rem at 106% 52%, rgb(255 226 122 / 0.09), transparent 62%)
+      padding-box,
+    linear-gradient(160deg, #091d25 0%, #102c32 48%, #173b3b 100%) padding-box,
+    linear-gradient(125deg, rgb(255 92 147 / 0.55) 0%, rgb(255 226 122 / 0.4) 100%)
+      border-box;
+  background-origin: border-box;
+  box-shadow:
+    0 28px 80px -34px rgb(0 0 0 / 0.85),
+    0 0 0 1px rgb(255 92 147 / 0.05),
+    inset 0 1px 0 rgb(249 245 247 / 0.05);
+}
+
+/*
+ * Professional role badges: pill silhouettes with bold uppercase labels,
+ * dark navy-green interiors and a fine pink-to-yellow gradient border.
+ * Distinct from the mechanical key-cap skill badges.
+ */
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.5rem 1.05rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  color: var(--ink);
+  background:
+    radial-gradient(130% 170% at 18% 0%, rgb(255 92 147 / 0.12), transparent 55%)
+      padding-box,
+    linear-gradient(180deg, #204754 0%, #143039 100%) padding-box,
+    linear-gradient(125deg, rgb(255 92 147 / 0.9) 0%, rgb(255 226 122 / 0.7) 100%)
+      border-box;
+  background-origin: border-box;
+  box-shadow:
+    0 0 20px -7px rgb(255 92 147 / 0.5),
+    inset 0 1px 0 rgb(249 245 247 / 0.08),
+    0 4px 12px -6px rgb(0 0 0 / 0.5);
+}
+
+/*
+ * Staggered one-time entrance: each badge rises from slightly below with
+ * low opacity and a subtle blur into its final position. Final layout space
+ * is reserved from the first paint because only opacity, transform and
+ * filter are animated. The light sweep then passes once across the group.
+ * Total sequence completes in about 1.45s.
+ */
+.role-badges {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.role-badge {
+  opacity: 0;
+  animation: role-badge-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.role-badges li:nth-child(1) .role-badge,
+.role-badge:nth-child(1) {
+  animation-delay: 60ms;
+}
+
+.role-badges li:nth-child(2) .role-badge,
+.role-badge:nth-child(2) {
+  animation-delay: 210ms;
+}
+
+.role-badges li:nth-child(3) .role-badge,
+.role-badge:nth-child(3) {
+  animation-delay: 360ms;
+}
+
+@keyframes role-badge-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+/*
+ * Single light sweep across the badge group after the final badge settles.
+ * The band moves via background-position so nothing overflows the group.
+ */
+.role-badges::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgb(255 226 122 / 0.16) 47%,
+    rgb(255 92 147 / 0.22) 53%,
+    transparent 64%
+  );
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  opacity: 0;
+  animation: role-sweep 620ms ease-out 830ms 1 both;
+}
+
+@keyframes role-sweep {
+  0% {
+    opacity: 0;
+    background-position: 0% 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: 100% 0;
+  }
+}
+
+/*
+ * Contact badges: illuminated pill links, visually related to the role
+ * badges but smaller. Anchors keep their semantics; hover and keyboard
+ * focus raise the badge, increase the pink lighting and brighten the edge.
+ * No shake animation here.
+ */
+.contact-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.05rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  background:
+    linear-gradient(180deg, #1a3d4a 0%, #122c36 100%) padding-box,
+    linear-gradient(125deg, rgb(255 92 147 / 0.75) 0%, rgb(255 226 122 / 0.6) 100%)
+      border-box;
+  background-origin: border-box;
+  box-shadow:
+    0 0 14px -7px rgb(255 92 147 / 0.5),
+    inset 0 1px 0 rgb(255 226 122 / 0.1);
+  transition:
+    transform 170ms ease,
+    box-shadow 170ms ease,
+    filter 170ms ease;
+}
+
+.contact-badge svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+  color: var(--gold-light);
+}
+
+.contact-badge:hover,
+.contact-badge:focus-visible {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px rgb(255 226 122 / 0.32),
+    0 0 24px -5px rgb(255 92 147 / 0.6),
+    inset 0 1px 0 rgb(255 226 122 / 0.16);
+}
+
+.contact-badge:active {
+  transform: translateY(-1px);
+}
+
+/*
+ * Hero portrait illumination: a soft ambient glow behind the frame at rest;
+ * on hover the pink glow intensifies, a light-yellow blend joins it, the
+ * backlight expands, the portrait lifts about 3px and one gentle pulse plays
+ * before settling into a softly illuminated hovered state. The glow sits
+ * behind the photograph, never over the subject.
+ */
+.hero-portrait {
+  position: relative;
+  transition: transform 320ms ease;
+}
+
+.hero-portrait::before {
+  content: "";
+  position: absolute;
+  inset: -8% -7%;
+  border-radius: 2.25rem;
+  background:
+    radial-gradient(60% 60% at 50% 46%, rgb(255 92 147 / 0.26), transparent 72%),
+    radial-gradient(44% 44% at 56% 62%, rgb(255 226 122 / 0.13), transparent 70%);
+  filter: blur(28px);
+  opacity: 0.8;
+  transform: scale(1);
+  transition:
+    opacity 320ms ease,
+    transform 320ms ease;
+  pointer-events: none;
+}
+
+.hero-portrait:hover {
+  transform: translateY(-3px);
+}
+
+.hero-portrait:hover::before {
+  opacity: 1;
+  transform: scale(1.05);
+  animation: portrait-pulse 700ms ease-out 1;
+}
+
+@keyframes portrait-pulse {
+  0% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0.95;
+    transform: scale(1.05);
+  }
 }

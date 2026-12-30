@@ -93,7 +93,10 @@ const FAVICON_DERIVATIVES = new Map([
 const REQUIRED_STRINGS = {
   "src/content/profile.ts": [
     "IMIWAK JUMBO",
-    "Software & AI Engineer | Backend Systems | Data Analytics",
+    "Software & AI Engineer | Full-Stack Developer | Data Analytics",
+    "SOFTWARE & AI ENGINEER",
+    "FULL-STACK DEVELOPER",
+    "DATA ANALYTICS",
     "I design and build reliable APIs, data platforms and evaluation systems, with deep experience in healthcare.",
     "Software engineered to be trusted",
     "I build backend systems, data pipelines and AI evaluation tools where correctness matters. Healthcare is where I put that discipline to work.",
