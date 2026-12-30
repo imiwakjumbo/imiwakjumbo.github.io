@@ -36,7 +36,7 @@ export function ContactLinks() {
   return (
     <ul className="grid gap-4 md:grid-cols-3">
       {items.map((item) => (
-        <li key={item.label}>
+        <li key={item.label} className="min-w-0">
           <a
             href={item.href}
             {...(item.external

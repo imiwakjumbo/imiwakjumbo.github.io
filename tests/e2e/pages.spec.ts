@@ -92,10 +92,10 @@ test.describe("project case studies", () => {
   test("project cards link to case studies and repositories", async ({ page }) => {
     await page.goto("/projects/");
     await expect(
-      page.getByRole("link", { name: "Case study", exact: true })
+      page.locator("main").getByRole("link", { name: "Case study", exact: true })
     ).toHaveCount(3);
     await expect(
-      page.getByRole("link", { name: "GitHub", exact: true })
+      page.locator("main").getByRole("link", { name: "GitHub", exact: true })
     ).toHaveCount(2);
   });
 
@@ -132,7 +132,9 @@ test.describe("project case studies", () => {
       .locator('a[href*="vectora-health-analytics"]')
       .count();
     expect(repoLinks).toBe(0);
-    await expect(page.getByText("Architecture and methodology")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Architecture and methodology" })
+    ).toBeVisible();
     await expect(page.getByText("Concept illustration.")).toBeVisible();
   });
 });
@@ -161,7 +163,9 @@ test.describe("contact and external links", () => {
 test.describe("publications honesty", () => {
   test("publications page shows nonclickable placeholders", async ({ page }) => {
     await page.goto("/publications/");
-    await expect(page.getByText("Details forthcoming")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Details forthcoming" })
+    ).toBeVisible();
     await expect(page.getByText("Publication title")).toBeVisible();
     await expect(page.getByText("ORCID to be added")).toBeVisible();
     const placeholderLink = page.getByRole("link", { name: "Publication link" });

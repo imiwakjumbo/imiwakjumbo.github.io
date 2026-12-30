@@ -86,7 +86,7 @@ export default function RootLayout({
         />
         <SkipLink />
         <SiteHeader />
-        <main id="main" className="min-h-[60vh]">
+        <main id="main" tabIndex={-1} className="min-h-[60vh]">
           {children}
         </main>
         <SiteFooter />

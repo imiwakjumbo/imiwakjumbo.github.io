@@ -6,7 +6,11 @@ import { expect, test } from "@playwright/test";
  */
 
 test.describe("mobile navigation", () => {
-  test("menu opens, closes on Escape and returns focus", async ({ page }) => {
+  // The hamburger menu only exists below the lg breakpoint, so these tests
+  // create their own mobile viewport instead of using the project viewport.
+  test("menu opens, closes on Escape and returns focus", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
     await page.goto("/");
     const toggle = page.getByRole("button", { name: "Open menu" });
     await expect(toggle).toBeVisible();
@@ -17,13 +21,18 @@ test.describe("mobile navigation", () => {
     ).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("navigation", { name: "Mobile" })).toBeHidden();
-    const focusedOnToggle = await page.evaluate(
-      () => document.activeElement?.getAttribute("aria-label")
-    );
-    expect(focusedOnToggle).toBe("Close menu");
+    // Focus must return to the toggle, whose label is back to its closed state.
+    const focusedOnToggle = await page.evaluate(() => {
+      const active = document.activeElement;
+      return active?.tagName === "BUTTON" && active.getAttribute("aria-label") === "Open menu";
+    });
+    expect(focusedOnToggle).toBe(true);
+    await context.close();
   });
 
-  test("menu closes after following a navigation link", async ({ page }) => {
+  test("menu closes after following a navigation link", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
     await page.goto("/");
     await page.getByRole("button", { name: "Open menu" }).click();
     await page
@@ -32,14 +41,18 @@ test.describe("mobile navigation", () => {
       .click();
     await expect(page.getByRole("heading", { level: 1, name: "Selected engineering projects" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Mobile" })).toBeHidden();
+    await context.close();
   });
 
-  test("menu toggle meets the 44px touch target", async ({ page }) => {
+  test("menu toggle meets the 44px touch target", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
     await page.goto("/");
     const box = await page.getByRole("button", { name: "Open menu" }).boundingBox();
     expect(box).not.toBeNull();
     expect(box!.height).toBeGreaterThanOrEqual(44);
     expect(box!.width).toBeGreaterThanOrEqual(44);
+    await context.close();
   });
 });
 

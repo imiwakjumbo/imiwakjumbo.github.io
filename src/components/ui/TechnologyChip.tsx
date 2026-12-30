@@ -11,10 +11,10 @@ const variants: Record<NonNullable<TechnologyChipProps["variant"]>, string> = {
 
 export function TechnologyChip({ label, variant = "default" }: TechnologyChipProps) {
   return (
-    <li
+    <span
       className={`inline-flex items-center rounded-full border px-3 py-1 text-caption font-medium ${variants[variant]}`}
     >
       {label}
-    </li>
+    </span>
   );
 }

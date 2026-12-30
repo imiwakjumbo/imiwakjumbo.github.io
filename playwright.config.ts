@@ -33,7 +33,7 @@ export default defineConfig({
   webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
     : {
-        command: `python3 -m http.server ${PORT} --directory out --bind 127.0.0.1`,
+        command: `node scripts/serve-static.mjs`,
         url: `http://127.0.0.1:${PORT}/`,
         reuseExistingServer: !process.env.CI,
         timeout: 15_000,
