@@ -10,14 +10,14 @@ import { profile } from "@/content/profile";
 import { skills } from "@/content/skills";
 import { experience } from "@/content/experience";
 import { projects } from "@/content/projects";
+import { site } from "@/content/site";
 import { education } from "@/content/education";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Imiwak Jumbo | Software & AI Engineering | Healthcare Technology",
+    absolute: `Imiwak Jumbo | ${site.title}`,
   },
-  description:
-    "Imiwak Jumbo is a healthcare software engineer in Colchester, UK, building reliable APIs, clinical data quality, FHIR interoperability and analytics systems.",
+  description: site.description,
   alternates: { canonical: "/" },
 };
 
@@ -37,18 +37,14 @@ export default function HomePage() {
           <SectionHeading
             id="home-about-heading"
             eyebrow="About"
-            title="Engineering healthcare data you can trust"
+            title={profile.aboutHeading}
             description={
-              <p>
-                From electronic health records and epidemiological surveillance to
-                clinical AI evaluation, my work asks the same question: how do we make
-                health data correct, auditable and useful?
-              </p>
+              <p>{profile.aboutIntro}</p>
             }
           />
           <div className="max-w-xl">
             <p className="text-ink-muted">
-              {profile.aboutParagraphs[0]}
+              {profile.aboutParagraph}
             </p>
             <Link
               href="/about/"
@@ -144,17 +140,7 @@ export default function HomePage() {
 
       <section aria-labelledby="home-education-heading" className="bg-section/60">
         <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-16 md:grid-cols-[0.9fr_1.1fr] md:px-8 md:py-24 lg:gap-16 lg:py-28">
-          <SectionHeading
-            id="home-education-heading"
-            eyebrow="Education"
-            title="From microbiology to computer engineering"
-            description={
-              <p>
-                An academic route through microbiology and bioinformatics that now
-                anchors healthcare software engineering.
-              </p>
-            }
-          />
+          <SectionHeading id="home-education-heading" title="Education" />
           <div>
             <ul className="space-y-4">
               {education.map((entry) => (

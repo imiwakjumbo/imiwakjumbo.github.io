@@ -10,8 +10,10 @@ type ProjectCardVisualProps = {
 };
 
 function ProjectCardVisual({ project }: ProjectCardVisualProps) {
-  // All three visuals share the 3:1 band of the supplied artwork, so no
-  // supplied graphic is cropped and the card rows stay aligned.
+  // MedLattice and MedCode artwork is 3:1, so the 3:1 band shows it complete
+  // without cropping. VECTORA uses the approved wide banner in a proportional
+  // 16:9 media area with object-contain, so the full wordmark and tagline
+  // stay visible without stretching or cropping.
   const common = "aspect-[3/1] w-full";
 
   if (project.slug === "medlattice") {
@@ -44,35 +46,53 @@ function ProjectCardVisual({ project }: ProjectCardVisualProps) {
     );
   }
 
-  const asset = projectAssets.vectoraLogo;
-  // The square logo is presented as a framed brand tile: its own background
-  // carries light waves at the edges, so it cannot blend into a wider band
-  // without looking accidental. A centered tile reads as deliberate.
+  const asset = projectAssets.vectoraBanner;
   return (
-    <div className={`${common} relative bg-[#00102D]`}>
-      <div className="absolute inset-0 flex items-center justify-center p-3">
+    <div className="relative aspect-video w-full overflow-hidden rounded-t-xl bg-[#000E23]">
+      <div className="absolute inset-0 flex items-center justify-center p-2">
         <Image
           src={asset.file}
           alt={asset.alt}
           width={asset.width}
           height={asset.height}
           sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 360px"
-          className="h-full w-auto max-w-full rounded-lg object-contain shadow-[0_0_0_1px_rgba(255,255,255,0.08)]"
+          className="h-full w-full object-contain"
         />
       </div>
     </div>
   );
 }
 
-export function ProjectCard({ project }: { project: Project }) {
+export function ProjectCard({
+  project,
+  headingLevel = "h3",
+}: {
+  project: Project;
+  /**
+   * Heading level: h2 on the projects page where cards are top-level
+   * sections, h3 on the homepage under the section heading.
+   */
+  headingLevel?: "h2" | "h3";
+}) {
+  const repositoryLinked = project.repository.isPublic || project.repository.comingSoon;
+  const CardHeading = headingLevel;
+
   return (
     <article className="card-hover flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface">
       <ProjectCardVisual project={project} />
       <div className="flex flex-1 flex-col p-6">
-        <StatusBadge kind={project.status.kind} label={project.status.short} />
-        <h3 className="mt-3 font-display text-2xl font-semibold text-ink">
+        <div className="flex flex-wrap gap-2">
+          <StatusBadge kind={project.status.kind} label={project.status.short} />
+          {project.repository.comingSoon ? (
+            <StatusBadge
+              kind="restricted-source"
+              label="Repository coming soon"
+            />
+          ) : null}
+        </div>
+        <CardHeading className="mt-3 font-display text-2xl font-semibold text-ink">
           {project.name}
-        </h3>
+        </CardHeading>
         <p className="mt-1 text-sm font-medium text-rose-heading">{project.descriptor}</p>
         <p className="mt-3 text-sm leading-relaxed text-ink-muted">
           {project.valueStatement}
@@ -91,7 +111,7 @@ export function ProjectCard({ project }: { project: Project }) {
           >
             Case study
           </Link>
-          {project.repository.isPublic ? (
+          {repositoryLinked ? (
             <a
               href={project.repository.url}
               target="_blank"

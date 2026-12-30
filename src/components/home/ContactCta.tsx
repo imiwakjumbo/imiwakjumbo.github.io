@@ -7,11 +7,11 @@ export function ContactCta() {
       <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-4 md:px-8 md:pb-24">
         <div className="rounded-2xl border border-line bg-section/70 p-8 text-center md:p-12">
           <h2 id="contact-cta-heading" className="font-display text-2xl font-semibold text-ink md:text-3xl">
-            Working on healthcare software, data quality or AI evaluation?
+            Building backend systems, data platforms or AI evaluation?
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-ink-muted">
-            I am open to conversations about healthcare technology engineering,
-            clinical data systems and reliable software assurance.
+            I am open to conversations about software engineering, data systems
+            and reliable software assurance.
           </p>
           <a
             href={`mailto:${site.email}`}

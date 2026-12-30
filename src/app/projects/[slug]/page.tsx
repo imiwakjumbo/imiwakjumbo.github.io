@@ -111,12 +111,16 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
                 {project.area}
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-3">
-                {project.repository.isPublic ? (
+                {project.repository.isPublic || project.repository.comingSoon ? (
                   <a
                     href={project.repository.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="rounded-md bg-rose-action px-4 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-rose"
+                    className={`rounded-md px-4 py-2.5 text-sm font-semibold transition-colors duration-150 ${
+                      project.repository.isPublic
+                        ? "bg-rose-action text-white hover:bg-rose"
+                        : "border border-line text-ink hover:border-rose"
+                    }`}
                   >
                     View repository on GitHub
                   </a>
@@ -131,6 +135,11 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
                 >
                   All projects
                 </Link>
+                {project.repository.comingSoon ? (
+                  <p className="text-caption font-medium uppercase tracking-wide text-gold-light">
+                    Repository coming soon
+                  </p>
+                ) : null}
               </div>
             </div>
             <div className="order-first lg:order-none">

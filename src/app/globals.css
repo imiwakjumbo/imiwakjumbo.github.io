@@ -106,6 +106,18 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+
+    /* Key-cap badges: no shake, no lift, only the colour treatment remains. */
+    .tech-chip,
+    .tech-chip:hover {
+      animation: none !important;
+      transform: none !important;
+    }
+
+    /* Panels: keep the backlight, drop the movement. */
+    .card-hover:hover {
+      transform: none !important;
+    }
   }
 }
 
@@ -113,6 +125,11 @@
   background-image: linear-gradient(112deg, #f7e6b5 0%, #f0cc80 48%, #f6daa4 100%);
 }
 
+/*
+ * Panel hover backlight: brighter and wider than the original treatment.
+ * A broad soft pink backlight with a restrained light-yellow edge highlight,
+ * applied only while hovering, with no continuous animation.
+ */
 @utility card-hover {
   transition:
     transform 180ms ease,
@@ -121,7 +138,81 @@
 
   &:hover {
     transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--rose) 55%, transparent);
-    box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.65);
+    border-color: color-mix(in srgb, #ff5c93 45%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 226 122 / 0.12),
+      0 0 30px 4px rgb(216 75 117 / 0.3),
+      0 16px 42px -20px rgb(0 0 0 / 0.7);
   }
+}
+
+/*
+ * Raised mechanical key-cap badge used for technology labels.
+ * Purely informational: no focusability, no tab stops, hover feedback only.
+ * Hover raises the cap, plays one brief controlled shake and lights it with
+ * vivid pink plus a thin light-yellow edge glow (owner-specified colors).
+ */
+.tech-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 7px;
+  padding: 0.28rem 0.7rem;
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  background-image: linear-gradient(180deg, #2c4a56 0%, #203d49 52%, #1b3540 100%);
+  border: 1px solid #4c6b76;
+  box-shadow:
+    inset 0 1px 0 rgb(249 245 247 / 0.14),
+    inset 0 -2px 0 rgb(6 20 24 / 0.55),
+    0 2px 0 #0a2027,
+    0 3px 5px rgb(0 0 0 / 0.45);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.tech-chip--outline {
+  color: var(--ink);
+}
+
+.tech-chip--gold {
+  color: var(--gold-light);
+}
+
+.tech-chip:hover {
+  transform: translateY(-2px);
+  border-color: rgb(255 92 147 / 0.65);
+  animation: chip-wiggle 300ms cubic-bezier(0.36, 0.07, 0.19, 0.97) 1;
+  box-shadow:
+    inset 0 1px 0 rgb(249 245 247 / 0.18),
+    inset 0 -2px 0 rgb(6 20 24 / 0.5),
+    0 0 0 1px rgb(255 226 122 / 0.55),
+    0 0 16px 2px rgb(255 92 147 / 0.5),
+    0 3px 0 #0a2027,
+    0 5px 10px rgb(0 0 0 / 0.5);
+}
+
+@keyframes chip-wiggle {
+  0%,
+  100% {
+    transform: translateY(-2px) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-3px) rotate(-1.1deg);
+  }
+  60% {
+    transform: translateY(-3px) rotate(1.1deg);
+  }
+}
+
+/*
+ * Evidence panel: elegant dark navy-green gradient replacing the former
+ * purple background. Text tones keep AA contrast across the gradient.
+ */
+.evidence-panel {
+  background-image: linear-gradient(155deg, #102c32 0%, #173b3b 52%, #235047 100%);
+  border: 1px solid rgb(180 224 205 / 0.22);
 }

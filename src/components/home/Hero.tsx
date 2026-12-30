@@ -14,7 +14,7 @@ export function Hero() {
             {profile.location} &middot; Engineering Portfolio
           </p>
           <h1 id="hero-name" className="mt-4 text-hero text-ink">
-            Imiwak Jumbo
+            {profile.heroName}
           </h1>
           <p className="mt-4 font-sans text-lg font-medium text-rose-heading md:text-xl">
             {profile.headline}

@@ -3,18 +3,19 @@ type TechnologyChipProps = {
   variant?: "default" | "outline" | "gold";
 };
 
-const variants: Record<NonNullable<TechnologyChipProps["variant"]>, string> = {
-  default: "border-line/80 bg-surface text-ink-muted",
-  outline: "border-line/80 bg-transparent text-ink-muted",
-  gold: "border-gold-warm/60 bg-transparent text-gold-light",
+const variantClasses: Record<NonNullable<TechnologyChipProps["variant"]>, string> = {
+  default: "",
+  outline: "tech-chip--outline",
+  gold: "tech-chip--gold",
 };
 
+/**
+ * Raised key-cap technology badge.
+ *
+ * Informational only: rendered as a span, never a link or button, so it adds
+ * no keyboard tab stops. The list-item wrapper is owned by the calling site,
+ * which keeps the original nested-list-item accessibility fix intact.
+ */
 export function TechnologyChip({ label, variant = "default" }: TechnologyChipProps) {
-  return (
-    <span
-      className={`inline-flex items-center rounded-full border px-3 py-1 text-caption font-medium ${variants[variant]}`}
-    >
-      {label}
-    </span>
-  );
+  return <span className={`tech-chip ${variantClasses[variant]}`}>{label}</span>;
 }

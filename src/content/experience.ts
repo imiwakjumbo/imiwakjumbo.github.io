@@ -2,6 +2,8 @@ export type ExperienceRole = {
   role: string;
   employer: string;
   context: string;
+  /** Optional employer website, rendered as an external link. */
+  employerUrl?: string;
   start: string;
   end: string;
   sortKey: string;
@@ -16,8 +18,9 @@ export type ExperienceRole = {
 export const experience: ExperienceRole[] = [
   {
     role: "Founding Healthcare Software Engineer & Healthcare Technology Lead",
-    employer: "Atlanai",
+    employer: "Atlanai AI",
     context: "Collaboration",
+    employerUrl: "https://atlanai.net",
     start: "Oct 2026",
     end: "Present",
     sortKey: "2026-10",

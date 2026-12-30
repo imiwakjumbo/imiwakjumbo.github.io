@@ -1,11 +1,14 @@
 /**
  * Visual asset registry.
  *
- * The six files below are the only permitted images on this site. Each is
- * supplied by the site owner and copied byte-for-byte into public/images.
- * The verification suite checks that every deployed image file still hashes
- * to the approved source asset, so supplied artwork cannot be swapped or
- * retouched accidentally.
+ * The files below are owner-approved images, copied byte-for-byte into
+ * public/images. The verification suite checks that every deployed image
+ * file still hashes to an approved source asset, so supplied artwork cannot
+ * be swapped or retouched accidentally.
+ *
+ * Portrait roles (owner decision, 2026-12-31 follow-up): the formal studio
+ * portrait is the homepage hero image; the office photograph is retained in
+ * the repository but is no longer displayed on the site.
  */
 
 export type PortraitAsset = {
@@ -24,16 +27,26 @@ export type ProjectAsset = {
   caption: string;
 };
 
-export const heroPortrait: PortraitAsset = {
-  file: "/images/portraits/imiwak-office.jpeg",
-  alt: "Imiwak Jumbo in a fuchsia pantsuit at a wooden office desk, hands resting on the desktop, with a bright window, brown curtains and pink flowers behind her.",
+const studioPortrait: PortraitAsset = {
+  file: "/images/portraits/imiwak-portrait.jpeg",
+  alt: "Imiwak Jumbo with arms crossed, wearing a fuchsia blazer over a pale pink top, framed from the waist up against a dark charcoal studio background.",
   width: 1122,
   height: 1402,
 };
 
-export const aboutPortrait: PortraitAsset = {
-  file: "/images/portraits/imiwak-portrait.jpeg",
-  alt: "Imiwak Jumbo with arms crossed, wearing a fuchsia blazer over a pale pink top, framed from the waist up against a dark charcoal studio background.",
+/** Homepage hero portrait (the approved formal studio photograph). */
+export const heroPortrait: PortraitAsset = studioPortrait;
+
+/** About section portrait. */
+export const aboutPortrait: PortraitAsset = studioPortrait;
+
+/**
+ * Retained in the repository for future use, currently not displayed.
+ * Sourced from the approved office photograph.
+ */
+export const officePortrait: PortraitAsset = {
+  file: "/images/portraits/imiwak-office.jpeg",
+  alt: "Imiwak Jumbo in a fuchsia pantsuit at a wooden office desk, hands resting on the desktop, with a bright window, brown curtains and pink flowers behind her.",
   width: 1122,
   height: 1402,
 };

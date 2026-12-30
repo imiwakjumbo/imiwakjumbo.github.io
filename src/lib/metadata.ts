@@ -28,10 +28,10 @@ export function createPageMetadata({ title, description, path }: PageMetadataInp
       type: "website",
       images: [
         {
-          url: absoluteUrl("/images/portraits/imiwak-office.jpeg"),
+          url: absoluteUrl("/images/portraits/imiwak-portrait.jpeg"),
           width: 1122,
           height: 1402,
-          alt: "Imiwak Jumbo at an office desk.",
+          alt: "Imiwak Jumbo in a fuchsia blazer against a charcoal studio background.",
         },
       ],
     },

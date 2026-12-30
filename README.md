@@ -34,13 +34,19 @@ All copy is derived from the CV-derived typed content modules under `src/content
 | `assets.ts` | The six approved images and their alt text |
 
 The three project case studies separate implemented and verified behaviour from
-designed or architected behaviour. The VECTORA repository URL is stored in typed
-data but rendered as a nonclickable placeholder until the repository is publicly
-accessible; the verification suite enforces this.
+designed or architected behaviour. The VECTORA repository is being developed as a
+separate project: its exact address is displayed as the intended destination with
+a clear "Repository coming soon" status, and the verification suite treats its
+temporary HTTP 404 as a documented exception rather than a build failure.
 
 Only the six owner-supplied images under `public/images/` appear on the site. Their
 SHA-256 hashes are pinned in `scripts/verify-content.mjs` so the approved artwork
-cannot be swapped or retouched accidentally.
+cannot be swapped or retouched accidentally. One documented exception exists: the
+favicon files (`src/app/icon.png`, `src/app/apple-icon.png`, `public/favicon.ico`)
+are deterministic square crops and resizes of the approved formal portrait,
+produced by `scripts/generate-favicon.py` with fixed constants, and their hashes
+and dimensions are pinned alongside the original assets. The originals remain
+byte-identical.
 
 ## Commands
 
@@ -66,7 +72,8 @@ request and on every push to `main` before the Pages deployment step.
 
 Content checks include: no em dashes in public copy, no telephone numbers, no
 credentials in tracked files, exact CV role and employer strings, exact repository
-URLs, byte-identical approved images and no additional image files.
+URLs, byte-identical approved images, pinned favicon derivatives, and no
+additional image files.
 
 ## Deployment
 

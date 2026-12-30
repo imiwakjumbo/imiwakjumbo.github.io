@@ -7,7 +7,7 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = createPageMetadata({
   title: "Contact",
   description:
-    "Contact Imiwak Jumbo: email, LinkedIn and GitHub. Based in Colchester, United Kingdom and working across healthcare technology and data analytics.",
+    "Contact Imiwak Jumbo: email, LinkedIn and GitHub. Based in Colchester, United Kingdom and working across software engineering and healthcare technology.",
   path: "/contact/",
 });
 
@@ -24,12 +24,11 @@ export default function ContactPage() {
         <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-20">
           <div className="rounded-2xl border border-line bg-section/70 p-8 text-center md:p-12">
             <h2 className="font-display text-2xl font-semibold text-ink md:text-3xl">
-              Let us talk about healthcare engineering
+              Let us talk about software engineering
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-ink-muted">
-              Healthcare software, clinical data quality, interoperability, analytics
-              or AI evaluation: if it involves trustworthy health data, I am
-              interested.
+              Backend systems, data platforms, healthcare technology or AI
+              evaluation: if correctness matters, I am interested.
             </p>
             <a
               href={`mailto:${site.email}`}

@@ -18,6 +18,12 @@ export type Project = {
   repository: {
     url: string;
     isPublic: boolean;
+    /**
+     * True when the repository address is the intended destination but the
+     * repository is not yet publicly accessible. The link is rendered with a
+     * clear coming-soon status instead of being hidden or marked verified.
+     */
+    comingSoon?: boolean;
     /** Rendered instead of a link when the repository is not publicly accessible. */
     placeholder?: string;
     /** Shorter variant used inside the compact project card. */
@@ -228,11 +234,12 @@ export const projects: Project[] = [
       kind: "architecture",
       short: "Architecture and design phase",
       explanation:
-        "VECTORA is design work: architected and specified, not deployed. The repository address is recorded but not linked because the repository is not publicly accessible; a live repository link will be activated once public accessibility is independently confirmed.",
+        "VECTORA is design work: architected and specified, not deployed. The repository is in development and is expected to become publicly accessible when that work is complete.",
     },
     repository: {
       url: "https://github.com/imiwakjumbo/vectora-health-analytics",
       isPublic: false,
+      comingSoon: true,
       placeholder: "Repository details to follow",
       cardPlaceholder: "Repository to follow",
     },
@@ -278,7 +285,7 @@ export const projects: Project[] = [
           "VECTORA is presented as design work. No implementation has been published for independent verification, so this section describes the designed architecture and methodology instead of a test panel.",
         items: [
           { label: "Design scope", detail: "Service decomposition, data models and dashboard concepts are architected and specified; implementation status is tracked separately." },
-          { label: "Repository status", detail: "The repository address is recorded in the project data. No live link is shown because the repository is not publicly accessible; the link will be activated once public accessibility is independently confirmed." },
+          { label: "Repository status", detail: "The repository is in development as a separate engineering effort. Its address is displayed as the intended destination with a coming-soon status and is expected to become publicly accessible when that development and publication are complete." },
           { label: "Honest scope", detail: "No deployed instance, performance figure or test result is claimed for VECTORA anywhere on this site." },
         ],
       },

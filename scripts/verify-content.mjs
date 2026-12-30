@@ -74,10 +74,35 @@ const APPROVED_ASSETS = new Map([
   ],
 ]);
 
+/**
+ * Documented favicon exception (owner authorization, 31 December 2026).
+ *
+ * The owner authorized producing a favicon from the approved formal portrait
+ * via the deterministic crop and resize in scripts/generate-favicon.py.
+ * These three derivatives are the only additional image files permitted:
+ * each is hash-pinned below, and the PNG dimensions are validated from the
+ * IHDR header. Any other image file anywhere in the repository fails the
+ * build. The six original assets above must remain byte-identical.
+ */
+const FAVICON_DERIVATIVES = new Map([
+  ["src/app/icon.png", { sha256: "c5106b7c3eccc23f7cbdb1a9948caf4a7205136db93908115cf0f05e93342a71", width: 512, height: 512 }],
+  ["src/app/apple-icon.png", { sha256: "5f7b1202492e733db4e015e9963b0f49123270ad338d00553464c6877885653c", width: 180, height: 180 }],
+  ["public/favicon.ico", { sha256: "cd18fd6051d0d36f3eb3682b41549f15256fce66284d768b46882d82a2556320" }],
+]);
+
 const REQUIRED_STRINGS = {
+  "src/content/profile.ts": [
+    "IMIWAK JUMBO",
+    "Software & AI Engineer | Backend Systems | Data Analytics",
+    "I design and build reliable APIs, data platforms and evaluation systems, with deep experience in healthcare.",
+    "Software engineered to be trusted",
+    "I build backend systems, data pipelines and AI evaluation tools where correctness matters. Healthcare is where I put that discipline to work.",
+    "I am a software engineer specializing in backend development, data systems and AI evaluation, with a strong focus in healthcare technology.",
+  ],
   "src/content/experience.ts": [
     "Founding Healthcare Software Engineer & Healthcare Technology Lead",
-    "Atlanai",
+    "Atlanai AI",
+    "https://atlanai.net",
     "Healthcare AI Evaluation & Clinical Benchmark Development Specialist",
     "GenMD",
     "Clinical Software & Data Systems Developer",
@@ -99,8 +124,7 @@ const REQUIRED_STRINGS = {
     "https://github.com/imiwakjumbo/medlattice-data-platform",
     "https://github.com/imiwakjumbo/medcode-assurance-lab",
     "https://github.com/imiwakjumbo/vectora-health-analytics",
-    "isPublic: false",
-    "Repository details to follow",
+    "comingSoon: true",
   ],
   "src/content/education.ts": [
     "M.Sc. in Computer Engineering",
@@ -151,6 +175,17 @@ function sha256(path) {
 console.log("Content integrity verification");
 console.log("=============================");
 
+function pngDimensions(buffer) {
+  const PNG_SIGNATURE = "89504e470d0a1a0a";
+  const sig = Buffer.from(buffer.subarray(0, 8)).toString("hex");
+  if (sig !== PNG_SIGNATURE) {
+    return null;
+  }
+  const width = buffer.readUInt32BE(16);
+  const height = buffer.readUInt32BE(20);
+  return { width, height };
+}
+
 // 1. Approved assets exist, hash-identical, and no other images exist.
 console.log("\n[1] Approved image assets");
 const imageFiles = walk(join(ROOT, "public"), (p) => /\.(png|jpe?g|gif|svg|webp|ico|avif)$/i.test(p)).map(
@@ -172,15 +207,39 @@ for (const [asset, expectedHash] of APPROVED_ASSETS) {
     fail(`${asset} is missing`);
   }
 }
-const extraImages = [...imageFiles, ...srcImageFiles].filter((p) => !APPROVED_ASSETS.has(p));
+
+console.log("\n[2] Favicon derivatives (documented portrait exception)");
+for (const [asset, expected] of FAVICON_DERIVATIVES) {
+  const full = join(ROOT, asset);
+  try {
+    const actual = sha256(full);
+    if (actual !== expected.sha256) {
+      fail(`${asset} hash mismatch: expected ${expected.sha256}, got ${actual}`);
+      continue;
+    }
+    if (expected.width && expected.height) {
+      const dims = pngDimensions(readFileSync(full));
+      if (!dims || dims.width !== expected.width || dims.height !== expected.height) {
+        fail(`${asset} dimension mismatch: expected ${expected.width}x${expected.height}`);
+        continue;
+      }
+    }
+    ok(`${asset} hash and dimensions match the pinned derivative`);
+  } catch {
+    fail(`${asset} is missing (run scripts/generate-favicon.py)`);
+  }
+}
+
+const allowedImages = new Set([...APPROVED_ASSETS.keys(), ...FAVICON_DERIVATIVES.keys()]);
+const extraImages = [...imageFiles, ...srcImageFiles].filter((p) => !allowedImages.has(p));
 if (extraImages.length === 0) {
-  ok("no image files beyond the six approved assets");
+  ok("no image files beyond the six approved assets and pinned favicon derivatives");
 } else {
   fail(`unexpected image files introduced: ${extraImages.join(", ")}`);
 }
 
-// 2. Text scans over tracked source.
-console.log("\n[2] Text scans (dashes, phone, secrets, email, dead hrefs)");
+// 3. Text scans over tracked source.
+console.log("\n[3] Text scans (dashes, phone, secrets, email, dead hrefs)");
 const textFiles = walk(ROOT, (p) => /\.(ts|tsx|css|mjs|json|md|txt|yml|yaml)$/i.test(p)).filter(
   (p) => !p.includes(`${join(ROOT, "node_modules")}`)
 );

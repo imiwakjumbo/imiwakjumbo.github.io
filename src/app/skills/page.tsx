@@ -26,7 +26,7 @@ export default function SkillsPage() {
           <ul className="grid gap-6 md:grid-cols-2">
             {skills.map((category) => (
               <li key={category.id}>
-                <ExpertiseCard category={category} />
+                <ExpertiseCard category={category} headingLevel="h2" />
               </li>
             ))}
           </ul>

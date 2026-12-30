@@ -11,7 +11,7 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = createPageMetadata({
   title: "About",
   description:
-    "Professional profile of Imiwak Jumbo: healthcare software engineering, clinical data systems, AI evaluation and the path from microbiology to computer engineering.",
+    "Professional profile of Imiwak Jumbo: software engineering across backend systems, data platforms, healthcare technology and AI evaluation.",
   path: "/about/",
 });
 
@@ -20,8 +20,8 @@ export default function AboutPage() {
     <>
       <PageHero
         eyebrow="About"
-        title="Engineering reliable healthcare software"
-        description="A healthcare software engineer working across clinical data systems, backend engineering and AI evaluation, with a career built inside health data."
+        title="Software engineered to be trusted"
+        description="A software engineer working across backend systems, data engineering and AI evaluation, with deep experience in healthcare technology."
       />
 
       <section aria-label="Professional biography">
@@ -30,11 +30,7 @@ export default function AboutPage() {
             <PortraitFrame asset={aboutPortrait} accent="gold" />
           </div>
           <div className="max-w-2xl space-y-5 text-ink-muted">
-            {profile.aboutParagraphs.map((paragraph) => (
-              <p key={paragraph.slice(0, 40)} className="leading-[1.75]">
-                {paragraph}
-              </p>
-            ))}
+            <p className="leading-[1.75]">{profile.aboutParagraph}</p>
           </div>
         </div>
       </section>

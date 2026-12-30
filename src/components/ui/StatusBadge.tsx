@@ -6,8 +6,8 @@ const styles: Record<ProjectStatusKind, { badge: string; dot: string }> = {
     dot: "bg-gold-light",
   },
   "restricted-source": {
-    badge: "border-purple/60 text-ink",
-    dot: "bg-purple",
+    badge: "border-[rgba(180,224,205,0.45)] text-ink",
+    dot: "bg-[#7FBF9E]",
   },
   architecture: {
     badge: "border-rose/60 text-rose-heading",

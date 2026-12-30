@@ -4,9 +4,21 @@ type ExperienceTimelineProps = {
   roles: ExperienceRole[];
   /** True for the compact homepage snapshot. */
   compact?: boolean;
+  /**
+   * Heading level for role titles: h2 on the full experience page (roles are
+   * top-level sections under the page h1), h3 when nested under a section
+   * heading such as the homepage career snapshot.
+   */
+  headingLevel?: "h2" | "h3";
 };
 
-export function ExperienceTimeline({ roles, compact = false }: ExperienceTimelineProps) {
+export function ExperienceTimeline({
+  roles,
+  compact = false,
+  headingLevel = "h3",
+}: ExperienceTimelineProps) {
+  const RoleHeading = headingLevel;
+
   return (
     <ol className="relative space-y-10 border-l border-line pl-6 md:pl-8">
       {roles.map((role, index) => (
@@ -19,9 +31,9 @@ export function ExperienceTimeline({ roles, compact = false }: ExperienceTimelin
           />
           <article>
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h3 className="font-display text-lg font-semibold text-ink md:text-xl">
+              <RoleHeading className="font-display text-lg font-semibold text-ink md:text-xl">
                 {role.role}
-              </h3>
+              </RoleHeading>
               <p className="text-caption font-medium uppercase tracking-wide text-gold-light">
                 <time>{role.start}</time>
                 <span aria-hidden="true"> - </span>
@@ -29,7 +41,18 @@ export function ExperienceTimeline({ roles, compact = false }: ExperienceTimelin
               </p>
             </div>
             <p className="mt-1 text-sm font-medium text-rose-heading">
-              {role.employer}
+              {role.employerUrl ? (
+                <a
+                  href={role.employerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-rose/60 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-ink"
+                >
+                  {role.employer}
+                </a>
+              ) : (
+                role.employer
+              )}
               <span className="text-ink-muted"> | {role.context}</span>
             </p>
             {compact ? (

@@ -25,7 +25,7 @@ export default function ProjectsPage() {
         <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-20">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
-              <ProjectCard key={project.slug} project={project} />
+              <ProjectCard key={project.slug} project={project} headingLevel="h2" />
             ))}
           </div>
 
@@ -36,10 +36,11 @@ export default function ProjectsPage() {
             <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-muted">
               MedLattice and MedCode Assurance Lab have public repositories, and their
               case studies cite evidence verified against specific public commits.
-              VECTORA is presented as designed architecture: its repository address is
-              recorded, but the repository is not publicly accessible, so no live
-              repository link is shown. No project is described as a deployed clinical
-              service, and no screenshots have been fabricated.
+              VECTORA is presented as designed architecture: its repository is in
+              development, so the repository address is displayed as the intended
+              destination with a coming-soon status rather than as a verified public
+              repository. No project is described as a deployed clinical service, and
+              no screenshots have been fabricated.
             </p>
           </div>
         </div>

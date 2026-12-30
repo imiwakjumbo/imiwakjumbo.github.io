@@ -94,7 +94,7 @@ const server = createServer((req, res) => {
     }
 
     serveNotFound(res);
-  } catch (error) {
+  } catch {
     res.writeHead(500, { "Content-Type": "text/plain" });
     res.end("Internal server error");
   }

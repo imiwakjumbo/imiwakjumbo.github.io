@@ -57,12 +57,13 @@ test.describe("mobile navigation", () => {
 });
 
 test.describe("no horizontal overflow at small viewports", () => {
-  for (const width of [320, 375, 390]) {
+  for (const width of [320, 375, 390, 768]) {
     test(`width ${width}px has no horizontal scroll`, async ({ browser }) => {
+      const isMobileWidth = width < 768;
       const context = await browser.newContext({
         viewport: { width, height: 800 },
-        isMobile: true,
-        hasTouch: true,
+        isMobile: isMobileWidth,
+        hasTouch: isMobileWidth,
       });
       const page = await context.newPage();
       for (const route of [
@@ -91,7 +92,7 @@ test.describe("no horizontal overflow at small viewports", () => {
 test.describe("mobile content checks", () => {
   test("hero portrait remains visible and uncropped", async ({ page }) => {
     await page.goto("/");
-    const img = page.locator('img[src*="imiwak-office"]');
+    const img = page.locator('img[src*="imiwak-portrait"]');
     await expect(img).toBeVisible();
     const loaded = await img.evaluate((node) => {
       const image = node as HTMLImageElement;

@@ -186,13 +186,35 @@ for (const file of htmlFiles) {
 ok(`${checkedRefs} local resource references across ${htmlFiles.length} pages resolve`);
 
 console.log("\n[4] VECTORA repository link policy");
-for (const file of htmlFiles) {
-  const html = readFileSync(file, "utf8");
-  if (html.includes(`href="${VECTORA_URL}"`)) {
-    fail(`${relative(OUT, file)} renders the VECTORA repository as a clickable link`);
+// The owner decided (31 December 2026) that the VECTORA repository address is
+// displayed as the intended destination with a clear coming-soon status,
+// because the repository is being developed separately and is expected to
+// become public later. The link must be present but never presented as a
+// verified or completed public repository.
+{
+  const vectoraFile = join(OUT, "projects/vectora/index.html");
+  const vectoraHtml = readFileSync(vectoraFile, "utf8");
+  if (!vectoraHtml.includes(`href="${VECTORA_URL}"`)) {
+    fail("VECTORA case study does not render the repository address as a link");
+  } else if (!vectoraHtml.includes("Repository coming soon")) {
+    fail("VECTORA case study links the repository without the coming-soon status");
+  } else {
+    ok("VECTORA repository link rendered with a coming-soon status");
   }
+  const projectsHtml = readFileSync(join(OUT, "projects/index.html"), "utf8");
+  if (!projectsHtml.includes(`href="${VECTORA_URL}"`) || !projectsHtml.includes("Repository coming soon")) {
+    fail("VECTORA project card must show the repository link with its coming-soon status");
+  } else {
+    ok("VECTORA project card shows the repository link with a coming-soon status");
+  }
+  for (const file of htmlFiles) {
+    const html = readFileSync(file, "utf8");
+    if (/VECTORA[^<]{0,120}(verified public repository|active public repository|completed public repository)/i.test(html)) {
+      fail(`${relative(OUT, file)} describes the VECTORA repository as verified, active or completed`);
+    }
+  }
+  ok("VECTORA repository never described as verified, active or completed");
 }
-ok("VECTORA repository is never rendered as a link");
 
 console.log("\n[5] Published text scan (dash, phone, secrets, email)");
 const textFiles = allFiles.filter((f) => /\.(html|js|css|txt|xml|webmanifest|json)$/i.test(f));
@@ -227,17 +249,45 @@ for (const file of textFiles) {
 }
 ok(`scanned ${textFiles.length} published text files`);
 
-console.log("\n[6] Self-hosted fonts and og image");
+console.log("\n[6] Self-hosted fonts, og image and favicon");
 const woffCount = allFiles.filter((f) => f.endsWith(".woff2")).length;
 if (woffCount >= 2) {
   ok(`${woffCount} font files bundled (self-hosted, no runtime font CDN)`);
 } else {
   fail("expected self-hosted woff2 font files in the export");
 }
-if (existsSync(join(OUT, "images/portraits/imiwak-office.jpeg"))) {
+if (existsSync(join(OUT, "images/portraits/imiwak-portrait.jpeg"))) {
   ok("og:image asset present at the referenced path");
 } else {
   fail("og:image asset missing");
+}
+
+const homeHtml = readFileSync(join(OUT, "index.html"), "utf8");
+const ogImage = homeHtml.match(/property="og:image" content="([^"]+)"/);
+if (ogImage && ogImage[1].endsWith("/images/portraits/imiwak-portrait.jpeg")) {
+  ok("og:image references the approved studio portrait");
+} else if (ogImage) {
+  fail(`og:image references ${ogImage[1]}, expected the studio portrait`);
+} else {
+  fail("og:image metadata missing");
+}
+
+if (existsSync(join(OUT, "favicon.ico"))) {
+  ok("favicon.ico served from the site root");
+} else {
+  fail("favicon.ico missing from the export");
+}
+const iconLink = homeHtml.match(/<link[^>]+rel="icon"[^>]*>/);
+if (iconLink) {
+  const href = iconLink[0].match(/href="([^"]+)"/)?.[1] ?? "";
+  const resolved = resolveLocalPath(href);
+  if (existsSync(resolved)) {
+    ok(`icon link tag present and resolves (${href})`);
+  } else {
+    fail(`icon link tag points to a missing file (${href})`);
+  }
+} else {
+  fail("no rel=icon link tag in the exported HTML head");
 }
 
 console.log("");

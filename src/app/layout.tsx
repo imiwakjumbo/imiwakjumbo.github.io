@@ -11,7 +11,7 @@ import { site } from "@/content/site";
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "Imiwak Jumbo | Software & AI Engineering | Healthcare Technology",
+    default: `Imiwak Jumbo | ${site.title}`,
     template: "%s | Imiwak Jumbo",
   },
   description: site.description,
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     canonical: site.url,
   },
   openGraph: {
-    title: "Imiwak Jumbo | Software & AI Engineering | Healthcare Technology",
+    title: `Imiwak Jumbo | ${site.title}`,
     description: site.description,
     url: site.url,
     siteName: site.name,
@@ -30,16 +30,16 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/images/portraits/imiwak-office.jpeg",
+        url: "/images/portraits/imiwak-portrait.jpeg",
         width: 1122,
         height: 1402,
-        alt: "Imiwak Jumbo at an office desk.",
+        alt: "Imiwak Jumbo in a fuchsia blazer against a charcoal studio background.",
       },
     ],
   },
   twitter: {
     card: "summary",
-    title: "Imiwak Jumbo | Software & AI Engineering | Healthcare Technology",
+    title: `Imiwak Jumbo | ${site.title}`,
     description: site.description,
   },
   robots: {
