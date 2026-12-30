@@ -1,0 +1,248 @@
+#!/usr/bin/env node
+/**
+ * Static export verification. Runs after `next build` against out/.
+ *
+ * Checks that:
+ *  - every expected route produced an index.html with real content,
+ *  - every page carries title, description, canonical, Open Graph and
+ *    Twitter metadata, plus exactly one h1,
+ *  - every local resource referenced by the HTML resolves to a file in out/,
+ *  - the VECTORA repository URL is never rendered as a link,
+ *  - no em dash, phone pattern, credential pattern or unapproved email
+ *    appears anywhere in the published text files,
+ *  - sitemap.xml and robots.txt are present and correct.
+ */
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const OUT = join(process.cwd(), "out");
+const SITE_URL = "https://imiwakjumbo.github.io";
+const VECTORA_URL = "https://github.com/imiwakjumbo/vectora-health-analytics";
+const APPROVED_EMAIL = "imiwakjumbo.tech@gmail.com";
+// Built dynamically so this scanner does not flag its own pattern literals.
+const DEAD_HREF_PATTERN = new RegExp(`href=${JSON.stringify("#")}`);
+
+const errors = [];
+const ok = (message) => console.log(`  ok  ${message}`);
+const fail = (message) => {
+  errors.push(message);
+  console.log(`  FAIL ${message}`);
+};
+
+const EMDASH = /\u2014/;
+const ENDASH = /\u2013/;
+const PHONE_PATTERNS = [
+  /\+\s?(44|234|1)\s?\d[\d\s()-]{7,}/,
+  /\b\d{3}[\s-]\d{3}[\s-]\d{4}\b/,
+  /\b\d{5}[\s-]\d{6}\b/,
+];
+const SECRET_PATTERNS = [
+  /ghp_[A-Za-z0-9]{20,}/,
+  /github_pat_[A-Za-z0-9_]{20,}/,
+  /gho_[A-Za-z0-9]{20,}/,
+  /ghu_[A-Za-z0-9]{20,}/,
+  /ghs_[A-Za-z0-9]{20,}/,
+  /AKIA[0-9A-Z]{16}/,
+  /-----BEGIN [A-Z ]*PRIVATE KEY/,
+];
+const EMAIL_PATTERN = /\b[\w.+-]+@[\w-]+\.[\w.]+\b/g;
+
+const ROUTES = [
+  { path: "index.html", titleIncludes: "Imiwak Jumbo", h1: "Imiwak Jumbo" },
+  { path: "about/index.html", titleIncludes: "About" },
+  { path: "skills/index.html", titleIncludes: "Expertise" },
+  { path: "experience/index.html", titleIncludes: "Experience" },
+  { path: "projects/index.html", titleIncludes: "Projects" },
+  { path: "projects/medlattice/index.html", titleIncludes: "MedLattice" },
+  { path: "projects/medcode-assurance-lab/index.html", titleIncludes: "MedCode" },
+  { path: "projects/vectora/index.html", titleIncludes: "VECTORA" },
+  { path: "education/index.html", titleIncludes: "Education" },
+  { path: "publications/index.html", titleIncludes: "Research" },
+  { path: "contact/index.html", titleIncludes: "Contact" },
+];
+
+function walkFiles(dir, acc = []) {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      walkFiles(full, acc);
+    } else {
+      acc.push(full);
+    }
+  }
+  return acc;
+}
+
+function resolveLocalPath(href) {
+  const clean = href.split("#")[0].split("?")[0];
+  if (!clean || clean === "/") {
+    return join(OUT, "index.html");
+  }
+  if (clean.endsWith("/")) {
+    return join(OUT, clean, "index.html");
+  }
+  return join(OUT, clean);
+}
+
+console.log("Static export verification");
+console.log("===========================");
+
+console.log("\n[1] Expected routes");
+for (const route of ROUTES) {
+  const file = join(OUT, route.path);
+  if (!existsSync(file)) {
+    fail(`missing ${route.path}`);
+    continue;
+  }
+  const html = readFileSync(file, "utf8");
+  if (html.length < 2000) {
+    fail(`${route.path} looks empty (${html.length} bytes)`);
+    continue;
+  }
+  const hasTitle = /<title>[^<]{1,}<\/title>/.test(html) && html.includes(route.titleIncludes);
+  if (!hasTitle) {
+    fail(`${route.path}: title missing or does not include "${route.titleIncludes}"`);
+  }
+  const h1Matches = html.match(/<h1[\s>]/g) ?? [];
+  if (h1Matches.length !== 1) {
+    fail(`${route.path}: expected exactly one h1, found ${h1Matches.length}`);
+  }
+  for (const required of [
+    '<link rel="canonical"',
+    'property="og:title"',
+    'property="og:url"',
+    'property="og:image"',
+    'name="twitter:card"',
+    'name="description"',
+  ]) {
+    if (!html.includes(required)) {
+      fail(`${route.path}: missing metadata ${required}`);
+    }
+  }
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/);
+  if (canonical) {
+    const expectedPath =
+      route.path === "index.html"
+        ? `${SITE_URL}/`
+        : `${SITE_URL}/${route.path.replace("index.html", "")}`;
+    if (canonical[1] !== expectedPath) {
+      fail(`${route.path}: canonical is ${canonical[1]}, expected ${expectedPath}`);
+    }
+  }
+  ok(`${route.path}`);
+}
+
+console.log("\n[2] sitemap and robots");
+const sitemap = readFileSync(join(OUT, "sitemap.xml"), "utf8");
+const expectedUrls = [
+  `${SITE_URL}`,
+  `${SITE_URL}/about/`,
+  `${SITE_URL}/skills/`,
+  `${SITE_URL}/experience/`,
+  `${SITE_URL}/projects/`,
+  `${SITE_URL}/projects/medlattice/`,
+  `${SITE_URL}/projects/medcode-assurance-lab/`,
+  `${SITE_URL}/projects/vectora/`,
+  `${SITE_URL}/education/`,
+  `${SITE_URL}/publications/`,
+  `${SITE_URL}/contact/`,
+];
+for (const url of expectedUrls) {
+  if (!sitemap.includes(`<loc>${url}</loc>`)) {
+    fail(`sitemap.xml missing ${url}`);
+  }
+}
+ok(`sitemap.xml contains all ${expectedUrls.length} routes`);
+const robots = readFileSync(join(OUT, "robots.txt"), "utf8");
+if (!robots.includes("Sitemap: https://imiwakjumbo.github.io/sitemap.xml")) {
+  fail("robots.txt does not reference the sitemap");
+} else {
+  ok("robots.txt references the sitemap");
+}
+
+console.log("\n[3] Local resources resolve");
+const allFiles = walkFiles(OUT);
+const htmlFiles = allFiles.filter((f) => f.endsWith(".html"));
+let checkedRefs = 0;
+for (const file of htmlFiles) {
+  const html = readFileSync(file, "utf8");
+  const refs = [
+    ...html.matchAll(/(?:src|href)="(\/[^"]*|\.\/[^"]*)"/g),
+  ].map((m) => m[1]);
+  for (const ref of refs) {
+    checkedRefs += 1;
+    const resolved = resolveLocalPath(ref);
+    if (!existsSync(resolved)) {
+      fail(`${relative(OUT, file)}: referenced resource ${ref} does not exist in out/`);
+    }
+  }
+  // ids used by in-page anchors
+  for (const anchor of html.matchAll(/href="#([^"]+)"/g)) {
+    if (!html.includes(`id="${anchor[1]}"`)) {
+      fail(`${relative(OUT, file)}: anchor target #${anchor[1]} does not exist`);
+    }
+  }
+}
+ok(`${checkedRefs} local resource references across ${htmlFiles.length} pages resolve`);
+
+console.log("\n[4] VECTORA repository link policy");
+for (const file of htmlFiles) {
+  const html = readFileSync(file, "utf8");
+  if (html.includes(`href="${VECTORA_URL}"`)) {
+    fail(`${relative(OUT, file)} renders the VECTORA repository as a clickable link`);
+  }
+}
+ok("VECTORA repository is never rendered as a link");
+
+console.log("\n[5] Published text scan (dash, phone, secrets, email)");
+const textFiles = allFiles.filter((f) => /\.(html|js|css|txt|xml|webmanifest|json)$/i.test(f));
+for (const file of textFiles) {
+  const rel = relative(OUT, file);
+  const content = readFileSync(file, "utf8");
+  if (EMDASH.test(content)) {
+    fail(`${rel}: contains an em dash (U+2014)`);
+  }
+  if (ENDASH.test(content)) {
+    fail(`${rel}: contains an en dash (U+2013)`);
+  }
+  for (const pattern of PHONE_PATTERNS) {
+    const match = content.match(pattern);
+    if (match) {
+      fail(`${rel}: possible phone number "${match[0]}"`);
+    }
+  }
+  for (const pattern of SECRET_PATTERNS) {
+    if (pattern.test(content)) {
+      fail(`${rel}: possible credential pattern ${pattern}`);
+    }
+  }
+  for (const match of content.matchAll(EMAIL_PATTERN)) {
+    if (match[0] !== APPROVED_EMAIL && !match[0].endsWith("@users.noreply.github.com")) {
+      fail(`${rel}: unexpected email address ${match[0]}`);
+    }
+  }
+  if (DEAD_HREF_PATTERN.test(content)) {
+    fail(`${rel}: contains a placeholder link to #`);
+  }
+}
+ok(`scanned ${textFiles.length} published text files`);
+
+console.log("\n[6] Self-hosted fonts and og image");
+const woffCount = allFiles.filter((f) => f.endsWith(".woff2")).length;
+if (woffCount >= 2) {
+  ok(`${woffCount} font files bundled (self-hosted, no runtime font CDN)`);
+} else {
+  fail("expected self-hosted woff2 font files in the export");
+}
+if (existsSync(join(OUT, "images/portraits/imiwak-office.jpeg"))) {
+  ok("og:image asset present at the referenced path");
+} else {
+  fail("og:image asset missing");
+}
+
+console.log("");
+if (errors.length > 0) {
+  console.error(`Export verification FAILED with ${errors.length} error(s).`);
+  process.exit(1);
+}
+console.log("Static export verification passed.");

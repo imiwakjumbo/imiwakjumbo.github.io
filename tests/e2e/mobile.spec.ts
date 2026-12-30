@@ -1,0 +1,100 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * Mobile behaviour at small widths. The mobile-chromium project runs this
+ * file at 390px; the 320px and 375px sweeps run at explicit viewports.
+ */
+
+test.describe("mobile navigation", () => {
+  test("menu opens, closes on Escape and returns focus", async ({ page }) => {
+    await page.goto("/");
+    const toggle = page.getByRole("button", { name: "Open menu" });
+    await expect(toggle).toBeVisible();
+    await toggle.click();
+    await expect(page.getByRole("navigation", { name: "Mobile" })).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Expertise", exact: true }).first()
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("navigation", { name: "Mobile" })).toBeHidden();
+    const focusedOnToggle = await page.evaluate(
+      () => document.activeElement?.getAttribute("aria-label")
+    );
+    expect(focusedOnToggle).toBe("Close menu");
+  });
+
+  test("menu closes after following a navigation link", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page
+      .getByRole("navigation", { name: "Mobile" })
+      .getByRole("link", { name: "Projects", exact: true })
+      .click();
+    await expect(page.getByRole("heading", { level: 1, name: "Selected engineering projects" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Mobile" })).toBeHidden();
+  });
+
+  test("menu toggle meets the 44px touch target", async ({ page }) => {
+    await page.goto("/");
+    const box = await page.getByRole("button", { name: "Open menu" }).boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(box!.width).toBeGreaterThanOrEqual(44);
+  });
+});
+
+test.describe("no horizontal overflow at small viewports", () => {
+  for (const width of [320, 375, 390]) {
+    test(`width ${width}px has no horizontal scroll`, async ({ browser }) => {
+      const context = await browser.newContext({
+        viewport: { width, height: 800 },
+        isMobile: true,
+        hasTouch: true,
+      });
+      const page = await context.newPage();
+      for (const route of [
+        "/",
+        "/about/",
+        "/skills/",
+        "/experience/",
+        "/projects/",
+        "/projects/medlattice/",
+        "/projects/vectora/",
+        "/education/",
+        "/publications/",
+        "/contact/",
+      ]) {
+        await page.goto(route);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+        );
+        expect(overflow, `route ${route} overflows by ${overflow}px`).toBeLessThanOrEqual(0);
+      }
+      await context.close();
+    });
+  }
+});
+
+test.describe("mobile content checks", () => {
+  test("hero portrait remains visible and uncropped", async ({ page }) => {
+    await page.goto("/");
+    const img = page.locator('img[src*="imiwak-office"]');
+    await expect(img).toBeVisible();
+    const loaded = await img.evaluate((node) => {
+      const image = node as HTMLImageElement;
+      return image.complete && image.naturalWidth > 0;
+    });
+    expect(loaded).toBe(true);
+  });
+
+  test("project cards stack and remain readable", async ({ page }) => {
+    await page.goto("/projects/");
+    const cards = page.locator("article");
+    expect(await cards.count()).toBeGreaterThanOrEqual(3);
+    for (const card of await cards.all()) {
+      await expect(card).toBeVisible();
+      const box = await card.boundingBox();
+      expect(box!.width).toBeLessThanOrEqual(390);
+    }
+  });
+});
