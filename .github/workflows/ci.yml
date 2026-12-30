@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, typecheck, build and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Content and privacy verification
+        run: npm run verify:content
+
+      - name: Secret scan (tracked files)
+        run: |
+          if git grep -nIE '(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|gho_[A-Za-z0-9]{20,}|ghu_[A-Za-z0-9]{20,}|ghs_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})' -- . ':!package-lock.json'; then
+            echo "::error::Potential secret committed to the repository"
+            exit 1
+          fi
+          echo "Secret scan clean."
+
+      - name: Build static export
+        run: npm run build
+
+      - name: Verify exported routes, assets, metadata and privacy
+        run: npm run verify:export
+
+      - name: Verify internal and external links
+        run: npm run verify:links
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: E2E tests against the static export
+        run: npm run test:e2e
