@@ -1,0 +1,97 @@
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/inter";
+import "./globals.css";
+import { SkipLink } from "@/components/layout/SkipLink";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
+import { BackToTop } from "@/components/layout/BackToTop";
+import { site } from "@/content/site";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: {
+    default: "Imiwak Jumbo | Software & AI Engineering | Healthcare Technology",
+    template: "%s | Imiwak Jumbo",
+  },
+  description: site.description,
+  applicationName: site.name,
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  alternates: {
+    canonical: site.url,
+  },
+  openGraph: {
+    title: "Imiwak Jumbo | Software & AI Engineering | Healthcare Technology",
+    description: site.description,
+    url: site.url,
+    siteName: site.name,
+    locale: "en_GB",
+    type: "website",
+    images: [
+      {
+        url: "/images/portraits/imiwak-office.jpeg",
+        width: 1122,
+        height: 1402,
+        alt: "Imiwak Jumbo at an office desk.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "Imiwak Jumbo | Software & AI Engineering | Healthcare Technology",
+    description: site.description,
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#102C32",
+};
+
+function personJsonLd(): string {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: site.name,
+    jobTitle: site.title,
+    url: site.url,
+    email: `mailto:${site.email}`,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Colchester",
+      addressCountry: "GB",
+    },
+    sameAs: [site.social.github, site.social.linkedin],
+  };
+  return JSON.stringify(data);
+}
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en-GB">
+      <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: personJsonLd() }}
+        />
+        <SkipLink />
+        <SiteHeader />
+        <main id="main" className="min-h-[60vh]">
+          {children}
+        </main>
+        <SiteFooter />
+        <BackToTop />
+      </body>
+    </html>
+  );
+}

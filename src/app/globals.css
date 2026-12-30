@@ -1,0 +1,127 @@
+@import "tailwindcss";
+
+/*
+ * Original palette: Rose / Deep Tidal Navy / Soft Gold.
+ * Semantic tokens are defined once and mapped into Tailwind v4 utilities.
+ */
+
+:root {
+  --page: #102c32;
+  --section: #142b37;
+  --surface: #1a3540;
+  --surface-raised: #25424d;
+  --rose: #d84b75;
+  --rose-action: #ad2455;
+  --rose-heading: #f4a7c0;
+  --purple: #8b5cf6;
+  --purple-deep: #513f77;
+  --gold-light: #f7e6b5;
+  --gold-warm: #f0cc80;
+  --ink: #f9f5f7;
+  --ink-muted: #d2dbdc;
+  --dark-ink: #102c32;
+  --border: #45616a;
+  --focus: #f7e6b5;
+  --gold-gradient: linear-gradient(112deg, #f7e6b5 0%, #f0cc80 48%, #f6daa4 100%);
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-section: var(--section);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-rose: var(--rose);
+  --color-rose-action: var(--rose-action);
+  --color-rose-heading: var(--rose-heading);
+  --color-purple: var(--purple);
+  --color-purple-deep: var(--purple-deep);
+  --color-gold-light: var(--gold-light);
+  --color-gold-warm: var(--gold-warm);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-dark-ink: var(--dark-ink);
+  --color-line: var(--border);
+  --color-focus: var(--focus);
+
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+
+  --text-hero: clamp(2.75rem, 5.6vw + 1rem, 5.25rem);
+  --text-hero--line-height: 1.04;
+  --text-hero--letter-spacing: -0.01em;
+  --text-page-title: clamp(2.25rem, 3.4vw + 1rem, 3.5rem);
+  --text-page-title--line-height: 1.08;
+  --text-section-title: clamp(1.75rem, 2vw + 1.2rem, 2.5rem);
+  --text-section-title--line-height: 1.15;
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.65;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.5;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--page);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: var(--rose-action);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility gold-rule {
+  background-image: linear-gradient(112deg, #f7e6b5 0%, #f0cc80 48%, #f6daa4 100%);
+}
+
+@utility card-hover {
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--rose) 55%, transparent);
+    box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.65);
+  }
+}
