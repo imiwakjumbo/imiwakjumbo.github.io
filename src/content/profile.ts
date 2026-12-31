@@ -9,7 +9,8 @@ export const profile = {
   /** Hero introductory paragraph, exact wording specified by the owner. */
   heroLede:
     "I design and build reliable APIs, data platforms and evaluation systems, with deep experience in healthcare.",
-  heroChips: ["Python", "FastAPI", "TypeScript", "PostgreSQL", "Healthcare Analytics"],
+  /** Label above the hero Core Stack badges (31 December 2026 instruction). */
+  heroCoreStackLabel: "CORE STACK",
   /** Home About preview heading, exact wording specified by the owner. */
   aboutHeading: "Software engineered to be trusted",
   /** Home About preview introductory statement, exact owner wording. */

@@ -754,3 +754,36 @@ export function skillHref(label: string): string | undefined {
   }
   return undefined;
 }
+
+/**
+ * Owner-approved hero Core Stack (31 December 2026 instruction), in the exact
+ * display order. Docker links to the documented Docker Compose configuration
+ * section, which is where that competency is recorded.
+ */
+export const coreStack = [
+  "Python",
+  "TypeScript",
+  "JavaScript",
+  "FastAPI",
+  "React",
+  "Next.js",
+  "PostgreSQL",
+  "SQL",
+  "Pandas",
+  "NumPy",
+  "PyTorch",
+  "Docker",
+] as const;
+
+const coreStackDestinations: Record<string, string> = {
+  Docker: "/skills/security-delivery/#docker-compose-configuration",
+};
+
+/** Resolve a Core Stack badge to its exact anchored reading destination. */
+export function coreStackHref(label: string): string {
+  const override = coreStackDestinations[label];
+  if (override) {
+    return override;
+  }
+  return skillHref(label) ?? "/skills/";
+}

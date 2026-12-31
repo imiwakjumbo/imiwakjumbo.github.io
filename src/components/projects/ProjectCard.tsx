@@ -9,10 +9,11 @@ type ProjectCardVisualProps = {
 };
 
 function ProjectCardVisual({ project }: ProjectCardVisualProps) {
-  // MedLattice and MedCode artwork is 3:1, so the 3:1 band shows it complete
-  // without cropping. VECTORA uses the approved wide banner in a proportional
-  // 16:9 media area with object-contain, so the full wordmark and tagline
-  // stay visible without stretching or cropping.
+  // All three approved artworks share a 3:1 natural aspect ratio (the
+  // VECTORA file is named 16x9 but its actual dimensions are 2048x682), so a
+  // proportional 3:1 media band shows each one complete, without stretching,
+  // cropping or empty bands. VECTORA's wordmark and tagline stay fully
+  // visible.
   const common = "aspect-[3/1] w-full";
 
   if (project.slug === "medlattice") {
@@ -31,34 +32,19 @@ function ProjectCardVisual({ project }: ProjectCardVisualProps) {
     );
   }
 
-  if (project.slug === "medcode-assurance-lab") {
-    const asset = projectAssets.medcode;
-    return (
-      <Image
-        src={asset.file}
-        alt={asset.alt}
-        width={asset.width}
-        height={asset.height}
-        sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 360px"
-        className={`${common} rounded-t-xl object-cover`}
-      />
-    );
-  }
-
-  const asset = projectAssets.vectoraBanner;
+  const asset =
+    project.slug === "medcode-assurance-lab"
+      ? projectAssets.medcode
+      : projectAssets.vectoraBanner;
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-t-xl bg-[#000E23]">
-      <div className="absolute inset-0 flex items-center justify-center p-2">
-        <Image
-          src={asset.file}
-          alt={asset.alt}
-          width={asset.width}
-          height={asset.height}
-          sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 360px"
-          className="h-full w-full object-contain"
-        />
-      </div>
-    </div>
+    <Image
+      src={asset.file}
+      alt={asset.alt}
+      width={asset.width}
+      height={asset.height}
+      sizes="(max-width: 768px) 92vw, (max-width: 1200px) 45vw, 360px"
+      className={`${common} rounded-t-xl object-cover`}
+    />
   );
 }
 
@@ -79,7 +65,7 @@ export function ProjectCard({
   const CardHeading = headingLevel;
 
   return (
-    <article className="card-hover flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface">
+    <article className="card-hover relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface">
       <ProjectCardVisual project={project} />
       <div className="flex flex-1 flex-col p-6">
         <div className="flex flex-wrap gap-2">
@@ -90,10 +76,15 @@ export function ProjectCard({
         </CardHeading>
         <p className="mt-1 text-sm font-medium text-rose-heading">{project.descriptor}</p>
         <p className="mt-3 text-sm leading-relaxed text-ink-muted">{project.cardBody}</p>
+        {/*
+          The whole card opens the case study through this stretched link;
+          the card contains no other interactive elements, so nothing is
+          nested or hijacked.
+        */}
         <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
           <Link
             href={`/projects/${project.slug}/`}
-            className="rounded-md bg-rose-action px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-rose"
+            className="after:absolute after:inset-0 after:content-[''] rounded-md bg-rose-action px-4 py-2 text-sm font-semibold text-white transition-colors duration-150 hover:bg-rose"
           >
             {ctaLabel ?? project.cardCta}
           </Link>

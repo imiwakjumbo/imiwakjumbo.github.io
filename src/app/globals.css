@@ -166,6 +166,13 @@
     .nav-link::after {
       transition: none !important;
     }
+
+    /* Hero orbital light: stop the continuous movement entirely. The panel
+       keeps its static pink-to-yellow gradient border as the tasteful
+       highlight, and all hero content remains immediately visible. */
+    .hero-orbit {
+      display: none !important;
+    }
   }
 }
 
@@ -507,6 +514,92 @@
     opacity: 0.95;
     transform: scale(1.05);
   }
+}
+
+/*
+ * Hero orbital backlight: a concentrated light traveling clockwise around the
+ * panel perimeter (see HeroOrbitLight.tsx for the geometry and coordination).
+ * All layers share one dash-offset animation; stroke lengths are percentages
+ * of the path because pathLength=100 normalises the responsive path.
+ */
+.hero-orbit {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.hero-orbit-path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: hero-orbit-dash 10.5s linear infinite backwards;
+}
+
+@keyframes hero-orbit-dash {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Wide, softly blurred diffusion that penetrates the panel surface. */
+.hero-orbit-glow {
+  stroke: #ff5c93;
+  stroke-width: 64px;
+  filter: blur(22px);
+  opacity: 0.12;
+}
+
+.hero-orbit-glow-warm {
+  stroke: #ffe27a;
+  stroke-width: 30px;
+  filter: blur(12px);
+  opacity: 0.16;
+}
+
+/* Fading trail: yellow-white at the head, reddish pink farther back. */
+.hero-orbit-trail-1 {
+  stroke: #fff5d8;
+  stroke-width: 3.2px;
+  opacity: 0.95;
+}
+
+.hero-orbit-trail-2 {
+  stroke: #ffe27a;
+  stroke-width: 3px;
+  opacity: 0.7;
+}
+
+.hero-orbit-trail-3 {
+  stroke: #ff5c93;
+  stroke-width: 2.6px;
+  opacity: 0.45;
+}
+
+.hero-orbit-trail-4 {
+  stroke: #ff5c93;
+  stroke-width: 2.2px;
+  opacity: 0.22;
+}
+
+/* Star-like head: a soft warm halo around a bright yellow-white core. */
+.hero-orbit-head-halo {
+  stroke: #ffe27a;
+  stroke-width: 13px;
+  filter: blur(7px);
+  opacity: 0.55;
+}
+
+.hero-orbit-head {
+  stroke: #fff5d8;
+  stroke-width: 4.6px;
+  filter: blur(0.6px);
+  opacity: 0.98;
 }
 
 /*

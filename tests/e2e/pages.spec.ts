@@ -145,21 +145,34 @@ test.describe("homepage hero", () => {
     );
   });
 
-  test("hero skill badges link to their exact skill subsections", async ({ page }) => {
+  test("hero Core Stack shows the 12 approved badges in order with destinations", async ({
+    page,
+  }) => {
     await page.goto("/");
-    const chips = page.getByRole("list", { name: "Core technologies" });
-    const expected: Record<string, string> = {
-      Python: "/skills/engineering-apis/#python",
-      FastAPI: "/skills/engineering-apis/#fastapi",
-      TypeScript: "/skills/engineering-apis/#typescript",
-      PostgreSQL: "/skills/data-analytics/#postgresql",
-      "Healthcare Analytics": "/skills/data-analytics/#healthcare-analytics",
-    };
-    for (const [label, href] of Object.entries(expected)) {
-      await expect(chips.getByRole("link", { name: label, exact: true })).toHaveAttribute(
-        "href",
-        href
-      );
+    const stack = page.getByRole("list", { name: "Core stack" });
+    await expect(page.getByText("CORE STACK", { exact: true })).toBeVisible();
+    const badges = stack.locator("a.tech-chip");
+    await expect(badges).toHaveCount(12);
+
+    const expected: [string, string][] = [
+      ["Python", "/skills/engineering-apis/#python"],
+      ["TypeScript", "/skills/engineering-apis/#typescript"],
+      ["JavaScript", "/skills/engineering-apis/#javascript"],
+      ["FastAPI", "/skills/engineering-apis/#fastapi"],
+      ["React", "/skills/frontend-interaction/#react"],
+      ["Next.js", "/skills/frontend-interaction/#next-js"],
+      ["PostgreSQL", "/skills/data-analytics/#postgresql"],
+      ["SQL", "/skills/engineering-apis/#sql"],
+      ["Pandas", "/skills/data-analytics/#pandas"],
+      ["NumPy", "/skills/data-analytics/#numpy"],
+      ["PyTorch", "/skills/ai-evaluation/#pytorch"],
+      ["Docker", "/skills/security-delivery/#docker-compose-configuration"],
+    ];
+
+    for (let index = 0; index < expected.length; index += 1) {
+      const [label, href] = expected[index]!;
+      await expect(badges.nth(index)).toHaveText(label);
+      await expect(badges.nth(index)).toHaveAttribute("href", href);
     }
   });
 
@@ -425,6 +438,123 @@ test.describe("expertise pages", () => {
       Number(window.getComputedStyle(node).scrollMarginTop.replace("px", ""))
     );
     expect(margin).toBeGreaterThan(60);
+  });
+});
+
+test.describe("expertise cards navigate on full-card interaction", () => {
+  test("clicking the card surface opens the category reading page", async ({ page }) => {
+    await page.goto("/skills/");
+    const card = page.locator("article", { hasText: "Frontend and interaction" }).first();
+    // Click a noninteractive part of the card (the descriptive intro).
+    const summary = card.getByText(
+      "I build clear interfaces for navigating data, reviewing records and understanding application status.",
+      { exact: true }
+    );
+    await summary.scrollIntoViewIfNeeded();
+    const box = await summary.boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await expect(page.locator("h1")).toHaveText("Frontend and interaction");
+  });
+
+  test("clicking the card heading opens the category reading page", async ({ page }) => {
+    await page.goto("/skills/");
+    const card = page.locator("article", { hasText: "Data engineering and analytics" }).first();
+    const heading = card.getByRole("heading", { name: "Data engineering and analytics" });
+    await heading.scrollIntoViewIfNeeded();
+    const headingBox = await heading.boundingBox();
+    expect(headingBox).not.toBeNull();
+    await page.mouse.click(headingBox!.x + 10, headingBox!.y + 10);
+    await expect(page.locator("h1")).toHaveText("Data engineering and analytics");
+  });
+
+  test("a skill badge click takes precedence over the card navigation", async ({ page }) => {
+    await page.goto("/skills/");
+    const card = page.locator("article", { hasText: "Engineering and APIs" }).first();
+    await card.getByRole("link", { name: "Pydantic", exact: true }).click();
+    await expect(page).toHaveURL(/\/skills\/engineering-apis\/#pydantic$/);
+    await expect(page.locator("#pydantic")).toBeVisible();
+  });
+
+  test("keyboard activation opens the reading page from the card", async ({ page }) => {
+    await page.goto("/skills/");
+    const read = page
+      .locator("article")
+      .filter({ hasText: "AI and machine learning evaluation" })
+      .first()
+      .getByRole("link", { name: "Read AI and machine learning evaluation" });
+    await read.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("h1")).toHaveText("AI and machine learning evaluation");
+  });
+
+  test("cards never nest anchors and the stretched surface is a real link", async ({ page }) => {
+    await page.goto("/skills/");
+    const cards = page.locator("main article");
+    const count = await cards.count();
+    expect(count).toBe(6);
+    for (const card of await cards.all()) {
+      expect(await card.locator("a a").count()).toBe(0);
+    }
+    const read = page
+      .locator("article")
+      .filter({ hasText: "Healthcare systems and interoperability" })
+      .first()
+      .getByRole("link", { name: "Read healthcare systems and interoperability" });
+    const overlay = await read.evaluate((node) => {
+      const after = window.getComputedStyle(node, "::after");
+      return { content: after.content, position: after.position, inset: after.inset };
+    });
+    expect(overlay.content).not.toBe("none");
+    expect(overlay.position).toBe("absolute");
+    expect(overlay.inset).toBe("0px");
+  });
+});
+
+test.describe("project cards navigate on full-card interaction", () => {
+  test("clicking the card surface opens the case study", async ({ page }) => {
+    await page.goto("/projects/");
+    const card = page.locator("article", { hasText: "VECTORA" }).first();
+    const body = card.getByText("The source repository is being prepared for public access.");
+    await body.scrollIntoViewIfNeeded();
+    const box = await body.boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await expect(page.locator("h1")).toHaveText("VECTORA");
+  });
+
+  test("clicking the card heading opens the case study", async ({ page }) => {
+    await page.goto("/projects/");
+    const card = page.locator("article", { hasText: "MedLattice" }).first();
+    const heading = card.getByRole("heading", { name: "MedLattice" });
+    await heading.scrollIntoViewIfNeeded();
+    const headingBox = await heading.boundingBox();
+    expect(headingBox).not.toBeNull();
+    await page.mouse.click(headingBox!.x + 12, headingBox!.y + 12);
+    await expect(page.locator("h1")).toHaveText("MedLattice");
+  });
+
+  test("clicking the Read case study button opens the case study", async ({ page }) => {
+    await page.goto("/projects/");
+    await page
+      .getByRole("link", { name: "Read MedCode case study", exact: true })
+      .click();
+    await expect(page.locator("h1")).toHaveText("MedCode Assurance Lab");
+  });
+
+  test("keyboard activation opens the case study from the card", async ({ page }) => {
+    await page.goto("/projects/");
+    const read = page.getByRole("link", { name: "Read VECTORA case study", exact: true });
+    await read.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("h1")).toHaveText("VECTORA");
+  });
+
+  test("cards never nest anchors", async ({ page }) => {
+    await page.goto("/projects/");
+    for (const card of await page.locator("main article").all()) {
+      expect(await card.locator("a a").count()).toBe(0);
+    }
   });
 });
 

@@ -216,7 +216,7 @@ test.describe("panel hover backlighting", () => {
 });
 
 test.describe("VECTORA card banner", () => {
-  test("card shows the full 16:9 banner without distortion", async ({ page }) => {
+  test("card shows the banner at its natural 3:1 ratio without empty bands", async ({ page }) => {
     await page.goto("/projects/");
     const card = page.locator("article", { hasText: "VECTORA" }).first();
     const img = card.locator('img[src*="vectora-banner"]');
@@ -227,17 +227,251 @@ test.describe("VECTORA card banner", () => {
       const style = window.getComputedStyle(image);
       return {
         loaded: image.complete && image.naturalWidth > 0,
+        naturalRatio: image.naturalWidth / image.naturalHeight,
         ratio: box.width / box.height,
         fit: style.objectFit,
       };
     });
     expect(info.loaded).toBe(true);
-    // Media area is a proportional 16:9 box.
-    expect(info.ratio).toBeGreaterThan(1.7);
-    expect(info.ratio).toBeLessThan(1.85);
-    expect(info.fit).toBe("contain");
+    // The approved file is 2048x682: a natural 3:1 artwork, so the media box
+    // must match that ratio instead of the 16:9 name of the file.
+    expect(info.naturalRatio).toBeGreaterThan(2.9);
+    expect(info.naturalRatio).toBeLessThan(3.1);
+    expect(info.ratio).toBeGreaterThan(2.9);
+    expect(info.ratio).toBeLessThan(3.1);
+    expect(info.fit).toBe("cover");
     // The square logo must not be the card visual.
     expect(await card.locator('img[src*="vectora-logo"]').count()).toBe(0);
+  });
+});
+
+test.describe("hero orbital backlight", () => {
+  test("orbit begins on load and loops continuously in 9 to 12 seconds", async ({ page }) => {
+    await page.goto("/");
+    const orbit = page.locator(".hero-orbit");
+    await expect(orbit).toBeAttached();
+    const head = orbit.locator(".hero-orbit-head");
+    const animation = await head.evaluate((node) => {
+      const computed = window.getComputedStyle(node);
+      return {
+        name: computed.animationName,
+        duration: computed.animationDuration,
+        iterationCount: computed.animationIterationCount,
+        timing: computed.animationTimingFunction,
+      };
+    });
+    expect(animation.name).toBe("hero-orbit-dash");
+    expect(animation.iterationCount).toBe("infinite");
+    expect(animation.timing).toContain("linear");
+    const seconds = parseFloat(animation.duration);
+    expect(seconds).toBeGreaterThanOrEqual(9);
+    expect(seconds).toBeLessThanOrEqual(12);
+  });
+
+  test("the light travels: the dash offset changes over time", async ({ page }) => {
+    await page.goto("/");
+    const head = page.locator(".hero-orbit-head");
+    const read = () => head.evaluate((node) => window.getComputedStyle(node).strokeDashoffset);
+    const first = parseFloat(await read());
+    await page.waitForTimeout(700);
+    const second = parseFloat(await read());
+    await page.waitForTimeout(700);
+    const third = parseFloat(await read());
+    // The offset decreases continuously while the light advances.
+    expect(second).toBeLessThan(first);
+    expect(third).toBeLessThan(second);
+  });
+
+  test("all layers follow the same responsive rounded-rect path", async ({ page }) => {
+    await page.goto("/");
+    const paths = page.locator(".hero-orbit path");
+    await expect(paths).toHaveCount(8);
+    const info = await paths.first().evaluate((node) => {
+      const path = node as SVGPathElement;
+      const box = path.getBoundingClientRect();
+      return {
+        d: path.getAttribute("d"),
+        pathLength: path.getAttribute("pathLength"),
+        width: box.width,
+        height: box.height,
+      };
+    });
+    // A real rounded-rect path was written for the live panel geometry.
+    expect(info.d).toContain("M");
+    expect(info.d).toContain("A");
+    expect(info.pathLength).toBe("100");
+    expect(info.width).toBeGreaterThan(200);
+    expect(info.height).toBeGreaterThan(200);
+    // Every layer carries the same geometry.
+    const dList = await paths.evaluateAll((nodes) =>
+      nodes.map((node) => (node as SVGPathElement).getAttribute("d"))
+    );
+    expect(new Set(dList).size).toBe(1);
+  });
+
+  test("head is brighter than the trail and the palette stays pink and yellow", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const layers = await page.locator(".hero-orbit path").evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const computed = window.getComputedStyle(node);
+        return { stroke: computed.stroke, opacity: computed.opacity, cls: node.className.baseVal };
+      })
+    );
+    const byClass = (cls: string) => layers.find((l) => l.cls.split(/\s+/).includes(cls))!;
+    const head = byClass("hero-orbit-head");
+    const trail = byClass("hero-orbit-trail-4");
+    // Bright yellow-white head, pink trail, no rainbow colours.
+    expect(head.stroke).toBe("rgb(255, 245, 216)");
+    expect(trail.stroke).toBe("rgb(255, 92, 147)");
+    expect(parseFloat(head.opacity)).toBeGreaterThan(parseFloat(trail.opacity));
+    for (const layer of layers) {
+      expect(["rgb(255, 245, 216)", "rgb(255, 226, 122)", "rgb(255, 92, 147)"]).toContain(
+        layer.stroke
+      );
+    }
+  });
+
+  test("the glow layer bleeds beneath the panel surface and behind the content", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const glow = page.locator(".hero-orbit-glow");
+    const info = await glow.evaluate((node) => {
+      const computed = window.getComputedStyle(node);
+      return {
+        strokeWidth: computed.strokeWidth,
+        blur: computed.filter,
+        opacity: computed.opacity,
+      };
+    });
+    expect(parseFloat(info.strokeWidth)).toBeGreaterThanOrEqual(40);
+    expect(info.blur).toContain("blur");
+    expect(parseFloat(info.opacity)).toBeLessThanOrEqual(0.2);
+    // The decorative layer never intercepts pointer events.
+    const pointerEvents = await page
+      .locator(".hero-orbit")
+      .evaluate((node) => window.getComputedStyle(node).pointerEvents);
+    expect(pointerEvents).toBe("none");
+  });
+
+  test("hero content stays above the orbit and fully readable", async ({ page }) => {
+    await page.goto("/");
+    const heading = page.getByRole("heading", { level: 1, name: "IMIWAK JUMBO" });
+    const orbitBox = await page.locator(".hero-orbit").boundingBox();
+    const headingBox = await heading.boundingBox();
+    expect(orbitBox).not.toBeNull();
+    expect(headingBox).not.toBeNull();
+    // The heading paints above the decorative orbit layer.
+    const zIndex = await heading.evaluate((node) => {
+      let element = node;
+      while (element && element.tagName !== "DIV") {
+        element = element.parentElement;
+      }
+      return element ? window.getComputedStyle(element).zIndex : "auto";
+    });
+    expect(zIndex).not.toBe("0");
+    await expect(heading).toBeVisible();
+  });
+
+  test("reduced motion stops the orbit and keeps the panel complete", async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      reducedMotion: "reduce",
+    });
+    const page = await context.newPage();
+    await page.goto("/");
+    // The moving light is removed entirely; the static gradient border of the
+    // hero panel remains as the tasteful highlight.
+    await expect(page.locator(".hero-orbit")).toBeHidden();
+    const panel = page.locator(".hero-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("heading", { level: 1, name: "IMIWAK JUMBO" })).toBeVisible();
+    await expect(panel.locator(".role-badge").first()).toBeVisible();
+    await context.close();
+  });
+
+  test("orbit works at mobile widths without overflow", async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 320, height: 800 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    const page = await context.newPage();
+    await page.goto("/");
+    const animation = await page
+      .locator(".hero-orbit-head")
+      .evaluate((node) => window.getComputedStyle(node).animationName);
+    expect(animation).toBe("hero-orbit-dash");
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    await context.close();
+  });
+});
+
+test.describe("contact badge icons", () => {
+  test("GitHub mark renders white against the dark badge", async ({ page }) => {
+    await page.goto("/");
+    const github = page
+      .getByRole("list", { name: "Contact links" })
+      .getByRole("link", { name: "GitHub", exact: true });
+    await expect(github).toHaveAttribute("href", "https://github.com/imiwakjumbo");
+    const color = await github.locator("svg").evaluate((node) => {
+      const computed = window.getComputedStyle(node);
+      return computed.color;
+    });
+    expect(color).toBe("rgb(255, 255, 255)");
+  });
+
+  test("LinkedIn icon uses the official brand blue", async ({ page }) => {
+    await page.goto("/");
+    const linkedin = page
+      .getByRole("list", { name: "Contact links" })
+      .getByRole("link", { name: "LinkedIn", exact: true });
+    await expect(linkedin).toHaveAttribute("href", "https://www.linkedin.com/in/imiwak-jumbo");
+    const color = await linkedin.locator("svg").evaluate((node) => {
+      const computed = window.getComputedStyle(node);
+      return computed.color;
+    });
+    expect(color).toBe("rgb(10, 102, 194)");
+  });
+
+  test("Email badge shows the multicolor Gmail envelope and correct destination", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const email = page
+      .getByRole("list", { name: "Contact links" })
+      .getByRole("link", { name: "Email", exact: true });
+    await expect(email).toHaveAttribute("href", "mailto:imiwakjumbo.tech@gmail.com");
+    const fills = await email.locator("svg path").evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute("stroke"))
+    );
+    // The flap fold carries Gmail's red, yellow, green and blue.
+    expect(fills).toEqual(
+      expect.arrayContaining(["#EA4335", "#FBBC04", "#34A853", "#4285F4"])
+    );
+    const envelope = await email.locator("svg rect").evaluate((node) => node.getAttribute("fill"));
+    expect(envelope).toBe("#FFFFFF");
+  });
+
+  test("contact badges keep their hover lift and pink/yellow border glow", async ({ page }) => {
+    await page.goto("/");
+    const badge = page
+      .getByRole("list", { name: "Contact links" })
+      .getByRole("link", { name: "GitHub", exact: true });
+    await badge.hover();
+    await page.waitForTimeout(260);
+    const hover = await badge.evaluate((node) => {
+      const computed = window.getComputedStyle(node);
+      return { transform: computed.transform, shadow: computed.boxShadow };
+    });
+    expect(hover.transform).toContain("matrix");
+    expect(hover.shadow).toContain("255, 92, 147");
+    expect(hover.shadow).toContain("255, 226, 122");
   });
 });
 

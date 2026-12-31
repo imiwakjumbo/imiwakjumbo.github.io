@@ -24,13 +24,18 @@ export function ExpertiseCard({
   const CardHeading = headingLevel;
 
   return (
-    <article className="card-hover flex h-full flex-col rounded-xl border border-line bg-surface p-6">
+    <article className="card-hover relative flex h-full flex-col rounded-xl border border-line bg-surface p-6">
       <CardHeading className="font-display text-xl font-semibold text-ink">
         {category.title}
       </CardHeading>
       <div aria-hidden="true" className="gold-rule mt-3 h-px w-10" />
       <p className="mt-3 text-sm leading-relaxed text-ink-muted">{category.summary}</p>
-      <ul className="mt-4 flex flex-wrap gap-2">
+      {/*
+        Skill badges sit above the stretched link below, so their own
+        navigation takes precedence over the whole-card destination and no
+        anchor is ever nested inside another anchor.
+      */}
+      <ul className="relative z-10 mt-4 flex flex-wrap gap-2">
         {items.map((item) => (
           <li key={item.name}>
             <TechnologyChip
@@ -49,7 +54,7 @@ export function ExpertiseCard({
       <p className="mt-auto pt-5">
         <Link
           href={`/skills/${category.id}/`}
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-rose-heading underline decoration-rose/50 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-ink"
+          className="after:absolute after:inset-0 after:content-[''] inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-rose-heading underline decoration-rose/50 decoration-1 underline-offset-4 transition-colors duration-150 hover:text-ink"
         >
           {category.readMore}
           <span aria-hidden="true">&rarr;</span>

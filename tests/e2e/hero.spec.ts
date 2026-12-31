@@ -40,7 +40,7 @@ test.describe("unified hero panel", () => {
     ).toBeVisible();
     await expect(panel.getByRole("link", { name: "Explore Projects" })).toBeVisible();
     await expect(panel.getByRole("link", { name: "View Experience" })).toBeVisible();
-    await expect(panel.locator(".tech-chip")).toHaveCount(5);
+    await expect(panel.locator(".tech-chip")).toHaveCount(12);
     await expect(panel.locator(".contact-badge")).toHaveCount(3);
     await expect(panel.locator('img[src*="imiwak-portrait"]')).toBeVisible();
   });

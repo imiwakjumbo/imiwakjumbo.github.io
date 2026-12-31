@@ -105,6 +105,7 @@ const REQUIRED_STRINGS = {
     "Software systems and the evidence behind them",
     "Engineering work across the software lifecycle",
     "Let's discuss engineering work",
+    "CORE STACK",
   ],
   "src/content/experience.ts": [
     "Founding Healthcare Software Engineer & Healthcare Technology Lead",
@@ -164,6 +165,10 @@ const REQUIRED_STRINGS = {
     'slug: "hl7-v2"',
     'slug: "smart-on-fhir"',
     "I label HL7 v2 and SMART on FHIR as developing competencies and Kubernetes as fundamentals.",
+    "export const coreStack",
+    "PyTorch",
+    "Docker",
+    "docker-compose-configuration",
   ],
   "src/content/principles.ts": [
     "Data quality first",
