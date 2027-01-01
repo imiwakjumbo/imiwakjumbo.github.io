@@ -47,7 +47,7 @@ test.describe("mobile navigation", () => {
       .getByRole("link", { name: "Projects", exact: true })
       .click();
     await expect(
-      page.getByRole("heading", { level: 1, name: "Selected engineering projects" })
+      page.getByRole("heading", { level: 1, name: "Selected Software Engineering Projects" })
     ).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Mobile" })).toBeHidden();
     await context.close();
@@ -82,12 +82,14 @@ test.describe("no horizontal overflow at small viewports", () => {
         "/about/",
         "/principles/",
         "/skills/",
-        "/skills/engineering-apis/",
+        "/skills/software-engineering-architecture/",
         "/skills/frontend-interaction/",
-        "/skills/data-analytics/",
+        "/skills/engineering-apis/",
+        "/skills/databases-integration/",
         "/skills/healthcare-systems/",
         "/skills/security-delivery/",
         "/skills/ai-evaluation/",
+        "/skills/data-analytics/",
         "/experience/",
         "/projects/",
         "/projects/medlattice/",

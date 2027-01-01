@@ -1,8 +1,8 @@
-/** Education page copy, transcribed verbatim from the copy master. */
+/** Education page copy. Awards, institutions and dates follow the final CV. */
 export const educationPage = {
   h1: "Education",
   introduction:
-    "I bring together computer engineering, bioinformatics and microbiology. This progression supports my work with software systems, data processing and healthcare-specific requirements.",
+    "My M.Sc. in Computer Engineering underpins the software engineering work I do: architecture, services, testing and application integration. The PGD in Bioinformatics and B.Sc. in Microbiology are academic foundations that inform how I read healthcare requirements, laboratory information and interoperability constraints. They are not clinical qualifications, and my professional identity is software engineering.",
   certificationsHeading: "Professional certifications",
   backLabel: "Back to Home",
 } as const;

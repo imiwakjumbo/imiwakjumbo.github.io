@@ -19,10 +19,14 @@ export type SkillEntry = {
   related: SkillLink[];
 };
 
+export type SkillCategoryGroup = "primary" | "supporting";
+
 export type SkillCategory = {
   id: string;
   title: string;
-  /** Landing-card button label, verbatim from the copy master. */
+  /** Primary engineering disciplines, or the supporting AI evaluation group. */
+  group: SkillCategoryGroup;
+  /** Landing-card button label. */
   readMore: string;
   /** Landing-card intro on the expertise page. */
   summary: string;
@@ -30,8 +34,6 @@ export type SkillCategory = {
   introduction: string;
   /** "How I check the work" paragraph on the detail page. */
   howICheck: string;
-  /** Shared "When I review..." paragraph for every skill in this category. */
-  review: string;
   items: SkillEntry[];
 };
 
@@ -42,134 +44,127 @@ const relatedMedcode: SkillLink = {
   href: "/projects/medcode-assurance-lab/",
 };
 const relatedVectora: SkillLink = { label: "VECTORA", href: "/projects/vectora/" };
-
-const keepClaim =
-  "I keep this claim at the level the available evidence supports and avoid treating tool familiarity as proof of a deployed system.";
+const relatedAllProjects: SkillLink[] = [relatedMedlattice, relatedMedcode, relatedVectora];
 
 /**
- * Six capability categories with one detailed reading subsection per skill.
- * All copy is transcribed verbatim from the approved website copy master.
+ * Expertise taxonomy (owner decision, January 2027), aligned with the final
+ * CV's technical skills list. Six primary engineering disciplines in order,
+ * followed by one supporting capability group. Every entry states a
+ * capability, the evidence behind it and where the claim stops. The final CV
+ * is the authority: technologies absent from it are not listed, and
+ * familiarity-level items are labelled as such rather than inflated.
  */
 export const skills: SkillCategory[] = [
   {
-    id: "engineering-apis",
-    title: "Engineering and APIs",
-    /** Landing-card button label, verbatim from the copy master. */
-    readMore: "Read engineering and APIs",
-    summary: "I design service boundaries, write application logic, validate requests and keep interfaces testable.",
+    id: "software-engineering-architecture",
+    title: "Software Engineering & Architecture",
+    group: "primary",
+    readMore: "Read about software engineering and architecture",
+    summary:
+      "I turn healthcare requirements into modular, maintainable applications with explicit API contracts, validated inputs and predictable behaviour.",
     introduction:
-      "I build application logic and API boundaries that are understandable, validated and reviewable. In healthcare-focused systems, that means making data contracts explicit, controlling what crosses the service boundary and ensuring failures return useful diagnostic information.",
+      "I approach healthcare software as an engineering discipline: understand the requirement, define the contract, structure the application so that changes stay local, and make failures visible and diagnosable. This category covers the software engineering and architecture competencies I apply before any framework is chosen.",
     howICheck:
-      "I assess these capabilities through request validation, API schemas, constrained persistence, testable service functions and clear error behavior. MedLattice, MedCode Assurance Lab and my clinical backend roles provide the strongest implementation evidence.",
-    review:
-      "When I review this area, I ask whether the input contract is explicit, whether errors are actionable and whether the result can be tested without depending on assumptions made by the client.",
+      "I review requirements against the implemented behaviour, check that module boundaries and API contracts are explicit, and trace validation, error handling and transaction rules through the code and the tests that protect them.",
     items: [
       {
-        name: "Python",
-        slug: "python",
+        name: "Software requirements",
+        slug: "software-requirements",
         level: "core",
         capability:
-          "I use Python for backend services, data transformations and evaluation code. Its readable module structure, type annotations and extensive libraries make it suitable for workflows that require validation and automated tests.",
-        evidence: `I have used Python in work at Reliance Health, ivolve Care and Support, eHealth Africa and GenMD; MedLattice and MedCode document Python/FastAPI implementations. ${keepClaim}`,
+          "I translate healthcare workflow requirements into technical specifications, user stories, service interfaces and implementation priorities so that each requirement can be built and verified.",
+        evidence:
+          "At Atlanai AI I convert biomedical and healthcare workflow requirements into technical specifications and acceptance criteria. Each portfolio project began from a written requirements and scope definition that its tests are traced back to.",
+        related: [relatedExperience, ...relatedAllProjects],
+      },
+      {
+        name: "Modular design",
+        slug: "modular-design",
+        level: "core",
+        capability:
+          "I structure applications as modules with clear responsibilities and narrow interfaces, so that a change in one area does not ripple through the rest of the system.",
+        evidence:
+          "MedLattice is built as a modular monolith with authentication, import, validation, review, FHIR, analytics and audit modules. MedCode separates a command-line interface, a REST API and a dashboard around one canonical evaluation record.",
         related: [relatedMedlattice, relatedMedcode],
+      },
+      {
+        name: "REST API contracts",
+        slug: "rest-api-contracts",
+        level: "core",
+        capability:
+          "I define REST contracts explicitly: resources, methods, request and response schemas, status codes and error formats, so that frontend and backend work against the same agreement.",
+        evidence:
+          "MedLattice and MedCode expose FastAPI-backed HTTP interfaces with Pydantic schemas. At Atlanai AI I design TypeScript-compatible API contracts that connect healthcare features across the frontend and backend.",
+        related: [relatedMedlattice, relatedMedcode, relatedExperience],
+      },
+      {
+        name: "Application architecture",
+        slug: "application-architecture",
+        level: "core",
+        capability:
+          "I make architecture decisions at the level the application needs: layered services, a modular monolith or separate frontend and backend, chosen for maintainability rather than novelty.",
+        evidence:
+          "The three portfolio applications share a consistent architecture: a React or Next.js interface, a Python service layer and PostgreSQL persistence behind explicit API boundaries. At Atlanai AI I contribute to architecture and integration review.",
+        related: [...relatedAllProjects, relatedExperience],
+      },
+      {
+        name: "Backend service integration",
+        slug: "backend-service-integration",
+        level: "core",
+        capability:
+          "I connect services through documented interfaces, handling timeouts, validation failures and version differences instead of assuming that every dependency behaves.",
+        evidence:
+          "At ivolve Care and Support I developed services that connected clinical surveillance records with downstream consumers. MedCode integrates a task registry, a restricted coordinator and an evidence store behind one API.",
+        related: [relatedExperience, relatedMedcode],
+      },
+      {
+        name: "Input validation",
+        slug: "input-validation",
+        level: "core",
+        capability:
+          "I validate every input at the service boundary with schema-based rules, reject malformed requests early with actionable errors, and enforce important invariants again in the database.",
+        evidence:
+          "MedLattice applies a schema preflight and ten named validation rules before any record is accepted. At Reliance Health and ivolve Care and Support I added reusable checks for identifiers, formats and duplicates.",
+        related: [relatedMedlattice, relatedExperience],
+      },
+      {
+        name: "Error handling",
+        slug: "error-handling",
+        level: "core",
+        capability:
+          "I design predictable error responses and logging so that failures are diagnosable, safe to retry where appropriate and never silently accepted.",
+        evidence:
+          "VECTORA's API uses a stable error envelope with request identifiers. At Reliance Health I contributed predictable error responses for invalid or incomplete records.",
+        related: [relatedVectora, relatedExperience],
+      },
+      {
+        name: "Transactional integrity",
+        slug: "transactional-integrity",
+        level: "core",
+        capability:
+          "I use database transactions and constraints to keep related writes consistent, so that a partially completed operation cannot leave the application in a contradictory state.",
+        evidence:
+          "MedLattice publishes normalised records, their validated FHIR bundle and an output hash together in a single transaction, backed by PostgreSQL constraints.",
+        related: [relatedMedlattice],
+      },
+      {
+        name: "Maintainability",
+        slug: "maintainability",
+        level: "core",
+        capability:
+          "I write and review code for readability, typed interfaces and testability, and document what has been implemented so that the next engineer can change the system safely.",
+        evidence:
+          "At Atlanai AI I review integration points, endpoint behaviour and implementation trade-offs with platform developers. Each portfolio repository documents its architecture, decisions and test evidence.",
+        related: [relatedExperience, ...relatedAllProjects],
       },
       {
         name: "Java",
         slug: "java",
         level: "core",
         capability:
-          "I use Java as a general-purpose language in my broader programming background. Its compiled type system, classes and runtime model support structured application development and explicit interfaces.",
-        evidence: `My programming background includes Java, and I completed a programming certification covering Python and Java. I do not represent any of the three featured public project implementations as Java applications. ${keepClaim}`,
-        related: [relatedExperience],
-      },
-      {
-        name: "JavaScript",
-        slug: "javascript",
-        level: "core",
-        capability:
-          "I use JavaScript for browser behavior and application interfaces. I rely on the language for interactive components and asynchronous communication with API services.",
-        evidence: `My work with React, Node.js and browser-facing systems is recorded in the CV; the featured frontend applications use TypeScript on top of JavaScript runtimes. ${keepClaim}`,
-        related: [relatedExperience],
-      },
-      {
-        name: "TypeScript",
-        slug: "typescript",
-        level: "core",
-        capability:
-          "I use TypeScript to make frontend and service boundaries easier to reason about through declared types and compile-time checking. Types help expose mismatches before they become interface failures.",
-        evidence: `MedLattice and MedCode document Next.js and TypeScript interfaces. VECTORA’s local engineering report documents a React/TypeScript frontend, though its source is not yet publicly available. ${keepClaim}`,
-        related: [relatedMedlattice, relatedMedcode, relatedVectora],
-      },
-      {
-        name: "REST",
-        slug: "rest",
-        level: "core",
-        capability:
-          "I use REST-style APIs to expose explicit resources, request methods and response contracts. Predictable status codes and stable validation rules are particularly important when clients must handle clinical-data errors.",
-        evidence: `I have developed REST endpoints in work at ivolve Care and Support and Atlanai; MedLattice and MedCode use FastAPI-backed HTTP interfaces. ${keepClaim}`,
-        related: [relatedMedlattice, relatedMedcode],
-      },
-      {
-        name: "FastAPI",
-        slug: "fastapi",
-        level: "core",
-        capability:
-          "I use FastAPI to structure Python HTTP endpoints with validated inputs and discoverable API contracts. Dependency injection and Pydantic models help separate routing from application rules.",
-        evidence: `FastAPI is a core component of MedLattice and MedCode. The VECTORA local report also documents FastAPI analytical services. ${keepClaim}`,
-        related: [relatedMedlattice, relatedMedcode, relatedVectora],
-      },
-      {
-        name: "Pydantic",
-        slug: "pydantic",
-        level: "core",
-        capability:
-          "I use Pydantic to describe and validate structured inputs and outputs. Schema-driven validation is useful at boundaries where malformed clinical or evaluation records should be rejected early.",
-        evidence: `MedLattice and MedCode document Pydantic-backed request and domain models. I do not equate schema validation with independent proof of clinical correctness. ${keepClaim}`,
-        related: [relatedMedlattice, relatedMedcode],
-      },
-      {
-        name: "Node.js",
-        slug: "node-js",
-        level: "core",
-        capability:
-          "I use Node.js for JavaScript service development and tooling. Its event-driven runtime supports API handlers, build pipelines and client-server integration.",
-        evidence: `I have worked on Python and Node.js REST endpoints at ivolve Care and Support; Next.js-related tooling appears in the portfolio project stacks. ${keepClaim}`,
-        related: [relatedExperience],
-      },
-      {
-        name: "Express.js",
-        slug: "express-js",
-        level: "core",
-        capability:
-          "I use Express.js within my Node.js programming toolkit for routing, middleware and HTTP service composition. I consider input validation, error handling and access-control boundaries when assessing an Express application.",
-        evidence: `I include Express.js in my documented technical toolkit. I do not assign Express-specific implementation work to MedLattice, MedCode or VECTORA without repository evidence. ${keepClaim}`,
-        related: [relatedMedlattice, relatedMedcode, relatedVectora],
-      },
-      {
-        name: "OpenAPI",
-        slug: "openapi",
-        level: "core",
-        capability:
-          "I use OpenAPI to make HTTP interfaces explicit and inspectable, including paths, operations, parameters and response models. A generated schema also provides a contract against which client code can be checked.",
-        evidence: `MedLattice and MedCode use FastAPI/OpenAPI-related interfaces; the VECTORA local report documents an OpenAPI 3.1 schema with 33 paths and a drift check. ${keepClaim}`,
-        related: [relatedMedlattice, relatedMedcode, relatedVectora],
-      },
-      {
-        name: "SQL",
-        slug: "sql",
-        level: "core",
-        capability:
-          "I use SQL to retrieve, transform and validate structured data and to investigate data-pipeline behavior. I pay attention to joins, constraints, transaction boundaries and incorrect or missing records.",
-        evidence: `SQL appears throughout my experience at eHealth Africa, Reliance Health, ivolve Care and Support and GenMD, and in the PostgreSQL-backed featured projects. ${keepClaim}`,
-        related: [relatedExperience],
-      },
-      {
-        name: "R",
-        slug: "r",
-        level: "core",
-        capability:
-          "I use R for statistical scripting and epidemiological-data preparation. It is useful for exploratory analysis, statistical transformations and checking outputs against an independent workflow.",
-        evidence: `My eHealth Africa experience explicitly records Python and R scripts for surveillance reporting. No featured repository is presented as an R-based implementation. ${keepClaim}`,
+          "I use Java as a general-purpose programming language in my toolkit; its compiled type system and explicit interfaces reinforce the habits I apply when designing typed services.",
+        evidence:
+          "My programming certification covered Python and Java. None of the three portfolio applications is a Java application, so I list Java as a programming language rather than a project claim.",
         related: [relatedExperience],
       },
       {
@@ -177,59 +172,73 @@ export const skills: SkillCategory[] = [
         slug: "bash",
         level: "core",
         capability:
-          "I use Bash to automate repeatable command-line tasks, development checks and build procedures. Explicit exit codes and small composable scripts make failed steps easier to detect.",
-        evidence: `I include Bash in my documented technical toolkit, and published project build and verification instructions use command-line workflows; individual shell-script authorship is not assumed beyond the evidence. ${keepClaim}`,
-        related: [relatedExperience],
-      },
-      {
-        name: "API design",
-        slug: "api-design",
-        level: "core",
-        capability:
-          "I design API boundaries around clear ownership of data, predictable validation and stable response behavior. A route name is not enough: the implementation must specify authorization, errors and effects on persisted records.",
-        evidence: `MedLattice’s import and review APIs and MedCode’s canonical evaluation records demonstrate why I prioritize explicit API contracts and state transitions. ${keepClaim}`,
-        related: [relatedMedlattice, relatedMedcode],
+          "I use Bash for repeatable command-line tasks, local automation and build steps, with explicit exit codes so that failures are visible.",
+        evidence:
+          "The portfolio's build and verification commands run through npm scripts and shell commands, and VECTORA documents a Makefile-driven local workflow.",
+        related: [relatedVectora],
       },
     ],
   },
   {
     id: "frontend-interaction",
-    title: "Frontend and interaction",
-    /** Landing-card button label, verbatim from the copy master. */
-    readMore: "Read frontend and interaction",
-    summary: "I build clear interfaces for navigating data, reviewing records and understanding application status.",
+    title: "Full-Stack Frontend Development",
+    group: "primary",
+    readMore: "Read about full-stack frontend development",
+    summary:
+      "I build accessible, responsive React and Next.js interfaces with typed API integration, clear loading and error states, and components that reflect real healthcare workflows.",
     introduction:
-      "I use interface technologies to make complex data workflows understandable. A useful interface is not merely responsive: it must reveal the state of a process, support review decisions and avoid implying that a result is more complete than its evidence allows.",
+      "A useful interface shows the state of a process, supports the decisions a user has to make and never implies that a result is more complete than its evidence allows. I build frontends as the presentation layer of a full-stack application, designed against the same API contract the backend enforces.",
     howICheck:
-      "I assess interfaces through keyboard reachability, clear loading and error states, meaningful component structure, consistent data presentation and browser-level tests. MedLattice and MedCode provide repository-supported web-interface work; React dashboard work also appears in my professional experience.",
-    review:
-      "When I review the interface, I check whether important content can be reached with a keyboard, whether layout works at narrow widths and whether the user can distinguish a real result from a loading or error state.",
+      "I review interfaces for keyboard reachability, readable states at narrow widths, typed client-server contracts and browser-level tests that exercise the real flows.",
     items: [
       {
         name: "React",
         slug: "react",
         level: "core",
         capability:
-          "I use React to organize interactive interfaces into components with clear state and rendering behavior. I structure the interface around the user’s actual workflow, including results, error states and navigation.",
-        evidence: `My CV records React dashboard work at ivolve Care and Support; MedLattice and MedCode document React-based interfaces, and VECTORA’s local report records a React 19 frontend. ${keepClaim}`,
-        related: [relatedMedlattice, relatedMedcode, relatedVectora],
+          "I build interactive interfaces as components with explicit state and rendering behaviour, structured around the user's workflow and including loading, error and empty states.",
+        evidence:
+          "MedLattice and MedCode ship React-based dashboards and VECTORA a React single-page application. At ivolve Care and Support I built React components connected to backend endpoints.",
+        related: [...relatedAllProjects, relatedExperience],
       },
       {
         name: "Next.js",
         slug: "next-js",
         level: "core",
         capability:
-          "I use Next.js to structure React application routes, shared layouts and frontend builds. For portfolio and data-platform interfaces, predictable routing and reusable components matter more than unnecessary client complexity.",
-        evidence: `MedLattice and MedCode list Next.js in their implemented stacks; the portfolio itself uses Next.js static export to GitHub Pages. ${keepClaim}`,
+          "I use Next.js for application routing, shared layouts and production builds, keeping client-side complexity to what the interface genuinely needs.",
+        evidence:
+          "MedLattice and MedCode list Next.js in their implemented stacks, and this portfolio is itself a Next.js static export.",
         related: [relatedMedlattice, relatedMedcode],
+      },
+      {
+        name: "TypeScript",
+        slug: "typescript",
+        level: "core",
+        capability:
+          "I use TypeScript to type frontend components, API clients and shared contracts so that interface mismatches surface at compile time rather than in production.",
+        evidence:
+          "MedLattice and MedCode document TypeScript interfaces, VECTORA has a TypeScript frontend with generated API types, and at Atlanai AI I design TypeScript-compatible API contracts.",
+        related: [...relatedAllProjects, relatedExperience],
+      },
+      {
+        name: "JavaScript",
+        slug: "javascript",
+        level: "core",
+        capability:
+          "I use JavaScript for browser behaviour and asynchronous communication with API services, and as the runtime for Node.js tooling and tests.",
+        evidence:
+          "My work with React, Node.js and browser-based systems is recorded across my roles; the featured frontends are written in TypeScript over JavaScript runtimes.",
+        related: [relatedExperience],
       },
       {
         name: "Tailwind CSS",
         slug: "tailwind-css",
         level: "core",
         capability:
-          "I use Tailwind CSS for consistent spacing, typography, responsive behavior and design tokens. I still check the rendered interface for accessibility, legibility and unintended layout shifts.",
-        evidence: `Tailwind CSS is used in the MedLattice and MedCode interfaces and in the portfolio. The existing site’s reusable keycap and panel styles also demonstrate CSS-level interaction design. ${keepClaim}`,
+          "I use Tailwind CSS for consistent spacing, typography and responsive behaviour through design tokens, then check the rendered interface for accessibility and layout shift.",
+        evidence:
+          "Tailwind CSS is used in the MedLattice and MedCode interfaces and throughout this portfolio, including its reduced-motion and focus styles.",
         related: [relatedMedlattice, relatedMedcode],
       },
       {
@@ -237,8 +246,9 @@ export const skills: SkillCategory[] = [
         slug: "html",
         level: "core",
         capability:
-          "I use semantic HTML to give pages meaningful heading structure, links, forms, tables and navigation landmarks. Correct semantics support keyboard behavior and assistive technologies.",
-        evidence: `HTML appears in my CV and underpins my React/Next.js frontends. I treat automated accessibility checks as useful evidence, not a substitute for every manual screen-reader test. ${keepClaim}`,
+          "I write semantic HTML so that headings, landmarks, forms and tables carry meaning for keyboards and assistive technologies.",
+        evidence:
+          "This portfolio is scanned with automated accessibility checks on every route. I treat those scans as evidence that complements, rather than replaces, manual testing.",
         related: [relatedExperience],
       },
       {
@@ -246,69 +256,287 @@ export const skills: SkillCategory[] = [
         slug: "css",
         level: "core",
         capability:
-          "I use CSS for responsive layout, visual hierarchy and interaction feedback. Grid, Flexbox, custom properties and reduced-motion queries let me add design without changing the meaning of content.",
-        evidence: `My CV lists CSS and the portfolio uses a bespoke design system; I distinguish styling quality from functional correctness and test both. ${keepClaim}`,
+          "I use CSS Grid, Flexbox, custom properties and media queries for responsive layout, hierarchy and interaction feedback, including reduced-motion handling.",
+        evidence:
+          "The portfolio's keycap badges, illuminated panels and navigation are bespoke CSS, with reduced-motion alternatives defined for every animated effect.",
         related: [relatedExperience],
+      },
+      {
+        name: "Reusable UI components",
+        slug: "reusable-ui-components",
+        level: "core",
+        capability:
+          "I build small, reusable components with clear props and single responsibilities so that screens stay consistent and changes propagate safely.",
+        evidence:
+          "MedLattice and MedCode reuse dashboard components for tables, review panels and status displays, and this portfolio is assembled from a small set of shared components.",
+        related: [relatedMedlattice, relatedMedcode],
+      },
+      {
+        name: "Typed API integrations",
+        slug: "typed-api-integrations",
+        level: "core",
+        capability:
+          "I connect interfaces to backend services through typed clients and generated or shared schemas rather than untyped request calls.",
+        evidence:
+          "VECTORA generates its API types from the OpenAPI schema in CI before linting. MedLattice and MedCode document typed request and response models.",
+        related: [...relatedAllProjects],
       },
       {
         name: "React Native (Expo)",
         slug: "react-native",
-        level: "core",
+        level: "developing",
         capability:
-          "I use React Native with Expo as part of my mobile-development toolkit. Its shared React component model can support mobile-first applications while platform interaction still needs device-specific checking.",
-        evidence: `I include React Native (Expo) in my documented skill set. None of the featured project evidence establishes a shipped mobile application, so I do not claim one. ${keepClaim}`,
+          "I include React Native with Expo in my frontend toolkit for mobile-first applications that share React component patterns with the web.",
+        evidence:
+          "This is documented competence from my CV. None of the featured projects establishes a shipped mobile application, so I do not claim one.",
         related: [relatedExperience],
       },
       {
         name: "Expo Router",
         slug: "expo-router",
-        level: "core",
+        level: "developing",
         capability:
-          "I use Expo Router concepts for organizing mobile screens and navigation in the React Native ecosystem. Clear route structure matters on mobile just as it does on the web.",
-        evidence: `I include Expo Router in my documented skill set. I do not claim a production deployment or a published Expo mobile application in the featured case studies. ${keepClaim}`,
+          "I use Expo Router concepts for organising mobile screens and navigation within the React Native ecosystem.",
+        evidence:
+          "Documented competence only. I do not claim a published Expo application.",
         related: [relatedExperience],
       },
       {
         name: "Bootstrap",
         slug: "bootstrap",
-        level: "core",
+        level: "developing",
         capability:
-          "I use Bootstrap as a familiar CSS component and responsive-layout toolkit when it suits an application’s constraints. I assess whether its default behavior is appropriate rather than applying components without review.",
-        evidence: `I include Bootstrap in my documented skill set. The featured projects primarily document custom React and Tailwind-based frontend interfaces. ${keepClaim}`,
+          "I use Bootstrap as a responsive component toolkit when a project's constraints suit it, reviewing its defaults rather than applying components uncritically.",
+        evidence:
+          "Documented competence. The featured projects use custom React and Tailwind CSS interfaces instead.",
         related: [relatedExperience],
       },
     ],
   },
   {
-    id: "data-analytics",
-    title: "Data engineering and analytics",
-    /** Landing-card button label, verbatim from the copy master. */
-    readMore: "Read data engineering and analytics",
+    id: "engineering-apis",
+    title: "Backend Engineering & APIs",
+    group: "primary",
+    readMore: "Read about backend engineering and APIs",
     summary:
-      "I prepare, validate, preserve and analyze data with attention to definitions, provenance and reproducibility.",
+      "I design and build Python and Node.js backend services: validated REST endpoints, clear error behaviour, service integration and API contracts that frontend teams can rely on.",
     introduction:
-      "I work with data as an engineering material that needs types, definitions, provenance and quality gates before interpretation. Structured datasets become dependable when transformations can be repeated and discrepancies are visible rather than silently discarded.",
+      "Backend services carry the rules that cannot be trusted to the client. I build them so that inputs are validated at the boundary, failures are explicit and the API contract is inspectable before any consumer depends on it.",
     howICheck:
-      "I check source capture, normalization rules, SQL constraints, quarantine counts, denominators and evaluation data. MedLattice demonstrates source-to-publication quality controls; the VECTORA engineering report documents locally executed data integrations and analytics.",
-    review:
-      "When I review an analytical output, I check the source, transformation steps, record counts and denominators. I also examine what was excluded, quarantined or unavailable before interpreting the result.",
+      "I assess backend work through request validation, API schemas, testable service functions, database constraints and clear error responses, backed by API and integration tests.",
+    items: [
+      {
+        name: "Python",
+        slug: "python",
+        level: "core",
+        capability:
+          "I use Python for backend services, automation and test tooling, relying on its typing, module structure and libraries to keep services maintainable.",
+        evidence:
+          "Python is the backend language of all three portfolio projects and of my work at Reliance Health, ivolve Care and Support, eHealth Africa, GenMD and Atlanai AI.",
+        related: [...relatedAllProjects, relatedExperience],
+      },
+      {
+        name: "FastAPI",
+        slug: "fastapi",
+        level: "core",
+        capability:
+          "I use FastAPI to build typed HTTP endpoints with dependency injection, Pydantic validation and automatically generated API documentation.",
+        evidence:
+          "FastAPI is the service framework behind MedLattice, MedCode and VECTORA, and the stack I use for API design at Atlanai AI.",
+        related: [...relatedAllProjects, relatedExperience],
+      },
+      {
+        name: "Pydantic",
+        slug: "pydantic",
+        level: "core",
+        capability:
+          "I use Pydantic models to define request, response and domain schemas so that validation happens at the boundary and invalid data is rejected early.",
+        evidence:
+          "MedLattice and MedCode document Pydantic-backed request and domain models.",
+        related: [relatedMedlattice, relatedMedcode],
+      },
+      {
+        name: "REST",
+        slug: "rest",
+        level: "core",
+        capability:
+          "I design REST interfaces with explicit resources, methods, status codes and error payloads, which matters especially when clients must handle healthcare data errors correctly.",
+        evidence:
+          "I developed REST endpoints at ivolve Care and Support and design API contracts at Atlanai AI. MedLattice and MedCode expose FastAPI-backed HTTP interfaces.",
+        related: [relatedExperience, relatedMedlattice, relatedMedcode],
+      },
+      {
+        name: "OpenAPI",
+        slug: "openapi",
+        level: "core",
+        capability:
+          "I use OpenAPI schemas to make HTTP interfaces explicit and to generate typed clients, so that frontend and backend agree on the contract.",
+        evidence:
+          "VECTORA publishes an OpenAPI 3.1 schema with a drift check and generates its API types from it in CI.",
+        related: [relatedVectora],
+      },
+      {
+        name: "Node.js",
+        slug: "node-js",
+        level: "core",
+        capability:
+          "I use Node.js for JavaScript services, tooling and build pipelines where the ecosystem suits the task.",
+        evidence:
+          "At ivolve Care and Support I developed Node.js REST endpoints alongside Python services, and the Next.js frontends run on Node.js tooling.",
+        related: [relatedExperience, relatedMedlattice],
+      },
+      {
+        name: "Express.js",
+        slug: "express-js",
+        level: "developing",
+        capability:
+          "I use Express.js within my Node.js toolkit for routing, middleware and HTTP service composition, with input validation and access-control boundaries applied as middleware.",
+        evidence:
+          "Express.js is part of my documented technical toolkit. I do not attribute Express-specific work to the portfolio projects without repository evidence.",
+        related: [relatedExperience],
+      },
+      {
+        name: "psycopg 3",
+        slug: "psycopg-3",
+        level: "core",
+        capability:
+          "I use psycopg 3 to connect Python services to PostgreSQL with typed parameters, transactions and connection pooling.",
+        evidence:
+          "MedLattice's FastAPI services use psycopg 3 for PostgreSQL access.",
+        related: [relatedMedlattice],
+      },
+      {
+        name: "Celery",
+        slug: "celery",
+        level: "developing",
+        capability:
+          "I have familiarity with Celery for background task queues in Python services.",
+        evidence:
+          "Listed at familiarity level in my CV. No portfolio project claims a Celery deployment.",
+        related: [relatedExperience],
+      },
+      {
+        name: "WebSockets",
+        slug: "websockets",
+        level: "developing",
+        capability:
+          "I have familiarity with WebSockets for real-time, bidirectional communication between services and interfaces.",
+        evidence:
+          "Listed at familiarity level in my CV. No portfolio project claims a WebSocket deployment.",
+        related: [relatedExperience],
+      },
+    ],
+  },
+  {
+    id: "databases-integration",
+    title: "Databases & Application Integration",
+    group: "primary",
+    readMore: "Read about databases and application integration",
+    summary:
+      "I design PostgreSQL-backed persistence and the integration workflows that move records between systems: schemas, constraints, transactions, migrations and validation at every boundary.",
+    introduction:
+      "Most healthcare application defects surface where data crosses a boundary: a service, a file, a database or another system. I make those boundaries explicit and testable, and treat the database as a second line of defence for application state.",
+    howICheck:
+      "I check schema constraints, transaction boundaries, query behaviour, migration scripts and the validation rules applied to imported or exchanged records.",
     items: [
       {
         name: "PostgreSQL",
         slug: "postgresql",
         level: "core",
         capability:
-          "I use PostgreSQL to persist structured data with constraints, indexes and transactions. For auditable workflows, database rules are a second line of protection against inconsistent application state.",
-        evidence: `MedLattice and MedCode use PostgreSQL 17; the VECTORA report documents relational geography, indicator and provenance models in its locally tested stack. ${keepClaim}`,
-        related: [relatedMedlattice, relatedMedcode, relatedVectora],
+          "I use PostgreSQL to persist application data with constraints, indexes and transactions, treating database rules as a second line of defence for application state.",
+        evidence:
+          "All three portfolio applications use PostgreSQL, and at Atlanai AI I design PostgreSQL-backed application structures.",
+        related: [...relatedAllProjects, relatedExperience],
+      },
+      {
+        name: "SQL",
+        slug: "sql",
+        level: "core",
+        capability:
+          "I write SQL for application queries, reporting and integrity checks, paying attention to joins, constraints and the handling of incomplete records.",
+        evidence:
+          "SQL runs through my roles at eHealth Africa, Reliance Health, ivolve Care and Support and GenMD, and through the PostgreSQL-backed portfolio projects.",
+        related: [relatedExperience, ...relatedAllProjects],
+      },
+      {
+        name: "Relational schema design",
+        slug: "relational-schema-design",
+        level: "core",
+        capability:
+          "I design relational schemas that model healthcare records with explicit keys, references and constraints rather than relying on application code alone.",
+        evidence:
+          "MedLattice models imports, findings, review decisions and published resources with foreign keys and constraints. VECTORA documents relational geography, indicator and provenance models.",
+        related: [relatedMedlattice, relatedVectora],
+      },
+      {
+        name: "Constraints and transactions",
+        slug: "constraints-and-transactions",
+        level: "core",
+        capability:
+          "I enforce integrity with database constraints and wrap multi-step operations in transactions so that partial failures roll back cleanly.",
+        evidence:
+          "MedLattice publishes accepted records and their FHIR bundle atomically in one transaction.",
+        related: [relatedMedlattice],
+      },
+      {
+        name: "Migrations",
+        slug: "migrations",
+        level: "core",
+        capability:
+          "I manage schema change with versioned migration scripts so that database structure evolves alongside the codebase.",
+        evidence:
+          "VECTORA uses Alembic migrations as part of its backend stack.",
+        related: [relatedVectora],
+      },
+      {
+        name: "Query debugging",
+        slug: "query-debugging",
+        level: "core",
+        capability:
+          "I debug queries and data-access defects by tracing failures to reproducible cases and documenting the correction for maintainers.",
+        evidence:
+          "At Reliance Health I debugged database queries and backend processing defects, documenting reproducible issues and their fixes.",
+        related: [relatedExperience],
+      },
+      {
+        name: "CSV and JSON ingestion",
+        slug: "csv-json-etl",
+        level: "core",
+        capability:
+          "I build ingestion workflows that turn CSV and JSON files into validated application records, checking field mapping, schema consistency and duplicates.",
+        evidence:
+          "MedLattice implements synthetic CSV and JSON imports with schema preflight and repeat-safe behaviour. At eHealth Africa I supported structured field mapping for DHIS2-compatible exports.",
+        related: [relatedMedlattice, relatedExperience],
+      },
+      {
+        name: "Data validation",
+        slug: "data-validation",
+        level: "core",
+        capability:
+          "I separate acceptable records from invalid, ambiguous or incomplete input with explicit rules, and keep the reason for every rejection inspectable.",
+        evidence:
+          "MedLattice documents ten named validation rules and reviewed exceptions. VECTORA quarantines invalid rows and records per-run data-quality findings.",
+        related: [relatedMedlattice, relatedVectora],
+      },
+      {
+        name: "Provenance and hashing",
+        slug: "provenance-and-hashing",
+        level: "core",
+        capability:
+          "I record content hashes and source snapshots so that any published record can be traced back to the exact input that produced it.",
+        evidence:
+          "MedLattice archives byte-exact inputs with SHA-256 hashes. VECTORA records immutable raw snapshots and content hashes for every indicator series.",
+        related: [relatedMedlattice, relatedVectora],
       },
       {
         name: "Pandas",
         slug: "pandas",
         level: "core",
         capability:
-          "I use Pandas to inspect, normalize, join and summarize tabular records. I preserve missingness and denominator definitions so a tidy table does not hide data-quality problems.",
-        evidence: `MedLattice uses Pandas for quality metrics. My GenMD evaluation work and the VECTORA engineering report also document Pandas-supported data workflows. ${keepClaim}`,
+          "I use Pandas as a supporting tool for inspecting and transforming tabular records inside application services and tests.",
+        evidence:
+          "MedLattice uses Pandas in its quality reporting, and VECTORA documents a Pandas-supported analytical backend.",
         related: [relatedMedlattice, relatedVectora],
       },
       {
@@ -316,105 +544,53 @@ export const skills: SkillCategory[] = [
         slug: "numpy",
         level: "core",
         capability:
-          "I use NumPy for array-based numerical operations and repeatable synthetic test data. Seeded generation is valuable when the same inputs must produce checkable results across runs.",
-        evidence: `MedLattice describes deterministic NumPy-generated synthetic records; the VECTORA report documents a Python/Pandas/NumPy analytical backend. ${keepClaim}`,
+          "I use NumPy as a supporting tool for numerical operations inside application services, tests and quality reporting.",
+        evidence:
+          "MedLattice uses Pandas and NumPy to generate quality metrics with explicit denominators, and VECTORA documents NumPy in its analytical backend.",
         related: [relatedMedlattice, relatedVectora],
       },
       {
-        name: "scikit-learn",
-        slug: "scikit-learn",
-        level: "core",
+        name: "R",
+        slug: "r",
+        level: "developing",
         capability:
-          "I use scikit-learn for statistical and machine-learning workflows, including baseline comparisons and validation procedures. I separate a fitted result from evidence that it generalizes.",
-        evidence: `I include scikit-learn in my documented toolkit and appears in the locally verified VECTORA backend. I do not claim that every analytics project trains a production ML model. ${keepClaim}`,
-        related: [relatedVectora],
+          "I have supporting experience with R for statistical scripting and health-data preparation.",
+        evidence:
+          "My eHealth Africa internship recorded introductory Python and R routines for surveillance reporting workflows. No portfolio project is an R implementation.",
+        related: [relatedExperience],
       },
       {
-        name: "CSV/JSON ETL",
-        slug: "csv-json-etl",
-        level: "core",
+        name: "MongoDB, Redis and Firebase",
+        slug: "mongodb-redis-firebase",
+        level: "developing",
         capability:
-          "I use CSV and JSON ingestion workflows to transform source records into structured application data. I check field mapping, schema consistency, duplication and the difference between accepted and quarantined records.",
-        evidence: `MedLattice implements synthetic CSV/JSON imports and source snapshots; my clinical data systems roles include SQL-backed ETL and data preparation. ${keepClaim}`,
-        related: [relatedMedlattice],
-      },
-      {
-        name: "Data-quality rules",
-        slug: "data-quality-rules",
-        level: "core",
-        capability:
-          "I use explicit data-quality rules to separate acceptable records from invalid, ambiguous or incomplete input. The reason for a rejection should remain inspectable, not disappear into a final count.",
-        evidence: `MedLattice documents ten named validation rules, reviewed exceptions and an audit trail; VECTORA’s local report records quarantined rows and partial runs. ${keepClaim}`,
-        related: [relatedMedlattice, relatedVectora],
-      },
-      {
-        name: "Provenance (SHA-256 snapshots)",
-        slug: "provenance",
-        level: "core",
-        capability:
-          "I use content hashes and source snapshots to establish which input bytes produced a result. A stable digest detects changes to a recorded file but does not by itself prove the source was accurate.",
-        evidence: `MedLattice archives byte-exact inputs with SHA-256, and the VECTORA local report records immutable raw snapshots and content hashes. ${keepClaim}`,
-        related: [relatedMedlattice, relatedVectora],
-      },
-      {
-        name: "Quality metrics",
-        slug: "quality-metrics",
-        level: "core",
-        capability:
-          "I use quality metrics to show coverage, validity and exceptions with clear denominators. Percentages without an explicit population can mislead, especially when some records are filtered or suppressed.",
-        evidence: `MedLattice provides completeness, validity and quarantine reporting. VECTORA’s local data runs document source-specific coverage and missingness. ${keepClaim}`,
-        related: [relatedMedlattice, relatedVectora],
-      },
-      {
-        name: "Statistical reporting",
-        slug: "statistical-reporting",
-        level: "core",
-        capability:
-          "I use statistical reporting to describe distributions and uncertainty in context. I distinguish descriptive summaries from forecasts and causal claims.",
-        evidence: `My eHealth Africa background includes surveillance summaries; VECTORA’s local report covers geographic indicators, uncertainty flags and conditional forecasting. ${keepClaim}`,
-        related: [relatedVectora],
-      },
-      {
-        name: "Healthcare Analytics",
-        slug: "healthcare-analytics",
-        level: "core",
-        capability:
-          "I apply data engineering and statistical reasoning to healthcare questions, from clinical-data quality and reporting to geographically contextualized public-health indicators. I distinguish an analytical visualization from the validation and source context needed to interpret it.",
-        evidence: `My clinical software and data work connects this area to MedLattice’s synthetic quality reporting and VECTORA’s locally tested population-health indicator workflows. ${keepClaim}`,
-        related: [relatedMedlattice, relatedVectora],
-      },
-      {
-        name: "Biostatistics",
-        slug: "biostatistics",
-        level: "core",
-        capability:
-          "I use biostatistical reasoning to question denominators, confidence intervals and the practical meaning of differences between health indicators. Data preparation and statistical interpretation must be documented separately.",
-        evidence: `I include biostatistics in my documented background, and the VECTORA local report describes public-health indicator comparisons with published uncertainty and suppression flags. ${keepClaim}`,
-        related: [relatedVectora],
+          "I have working knowledge of MongoDB, Redis and Firebase and can evaluate them against an application's persistence, caching and synchronisation needs.",
+        evidence:
+          "Listed at working-knowledge level in my CV. The portfolio applications use PostgreSQL, and I make no project claim for these stores.",
+        related: [relatedExperience],
       },
     ],
   },
   {
     id: "healthcare-systems",
-    title: "Healthcare systems and interoperability",
-    /** Landing-card button label, verbatim from the copy master. */
-    readMore: "Read healthcare systems and interoperability",
+    title: "Healthcare Technology & Interoperability",
+    group: "primary",
+    readMore: "Read about healthcare technology and interoperability",
     summary:
-      "I apply software engineering to clinical, laboratory and public-health data with documented exchange boundaries.",
+      "I apply software engineering to clinical, laboratory and public-health systems: EHR and HMIS workflows, bounded synthetic FHIR R4 exports, DHIS2-compatible mapping and healthcare API integration.",
     introduction:
-      "I apply engineering methods to clinical and population-health data without treating a format label as proof of end-to-end interoperability. The same observations can lose meaning when units, identifiers, clinical context or geographic definitions are ignored.",
+      "Healthcare software fails quietly when context, identifiers or units are lost between systems. I document exactly what an integration supports and what it does not, and treat a format label as a starting point rather than proof of interoperability.",
     howICheck:
-      "I assess resource mappings, terminology scope, record relationships, data limitations and downstream interpretation. MedLattice documents a bounded FHIR R4 export; my CV records EHR, laboratory and DHIS2 work, while HL7 v2 and SMART on FHIR remain developing competencies.",
-    review:
-      "When I review this capability, I ask what the input represents clinically, which identifiers and units are preserved and which exchange operations have actually been implemented and validated.",
+      "I review resource mappings, record relationships, terminology assumptions and the limits of each exchange, and test the supported operations end to end.",
     items: [
       {
-        name: "EHR and HMIS data",
-        slug: "ehr-and-hmis-data",
+        name: "EHR and HMIS workflows",
+        slug: "ehr-and-hmis-workflows",
         level: "core",
         capability:
-          "I work with EHR and health-management information system data as structured records with identifiers, dates and clinical context. I treat missing or conflicting fields as a workflow issue requiring review.",
-        evidence: `My Helium Health role included electronic patient-record review; my clinical software roles also involved structured healthcare datasets. ${keepClaim}`,
+          "I work with electronic health record and health-management information system workflows as structured records with identifiers, dates and clinical context, and treat missing or conflicting fields as a review problem rather than silently correcting them.",
+        evidence:
+          "My Helium Health internship covered electronic patient-record workflows, and my later roles built services that process structured healthcare datasets.",
         related: [relatedExperience],
       },
       {
@@ -422,8 +598,9 @@ export const skills: SkillCategory[] = [
         slug: "laboratory-data",
         level: "core",
         capability:
-          "I use laboratory data workflows to validate observations, units, timestamps and record relationships before analysis. A laboratory value can be syntactically valid while still being ambiguous in context.",
-        evidence: `My microbiology background and Helium Health internship inform this area; MedLattice demonstrates synthetic laboratory ingestion and bounded Observation exports. ${keepClaim}`,
+          "I handle laboratory records in software with attention to observations, units, timestamps and the relationships between specimens, results and reports.",
+        evidence:
+          "MedLattice processes synthetic laboratory records and exports bounded Observation and DiagnosticReport resources. My microbiology background informs the validation rules I apply.",
         related: [relatedMedlattice],
       },
       {
@@ -431,8 +608,9 @@ export const skills: SkillCategory[] = [
         slug: "synthetic-fhir-r4-exports",
         level: "core",
         capability:
-          "I use a bounded FHIR R4 subset to express specific normalized clinical records as interoperable resources. I document supported resource types and references rather than claiming full FHIR-server compliance.",
-        evidence: `MedLattice structurally validates Patient, Observation and DiagnosticReport exports with Bundle-level references. It does not claim FHIR search, write or full terminology services. ${keepClaim}`,
+          "I implement bounded FHIR R4 exports for specific normalised clinical records, documenting the supported resource types and references rather than claiming full FHIR-server compliance.",
+        evidence:
+          "MedLattice validates Patient, Observation and DiagnosticReport resources and Bundle references structurally. It does not claim FHIR search, write or terminology services.",
         related: [relatedMedlattice],
       },
       {
@@ -440,17 +618,29 @@ export const skills: SkillCategory[] = [
         slug: "dhis2-compatible-exports",
         level: "core",
         capability:
-          "I use DHIS2-compatible field mappings to support structured health reporting and reconciliation between reporting systems. Compatibility requires careful identifier and field mapping, not simply renaming columns.",
-        evidence: `My eHealth Africa role records assisting with DHIS2-compatible exports and documenting mapping discrepancies. I do not claim to have built or hosted DHIS2 itself. ${keepClaim}`,
+          "I produce DHIS2-compatible field mappings for structured health reporting, where compatibility depends on careful identifier and field mapping rather than renaming columns.",
+        evidence:
+          "At eHealth Africa I assisted with DHIS2-compatible exports and documented mapping discrepancies. I do not claim to have built or hosted a DHIS2 instance.",
         related: [relatedExperience],
+      },
+      {
+        name: "Healthcare API integration",
+        slug: "healthcare-api-integration",
+        level: "core",
+        capability:
+          "I integrate healthcare applications through documented APIs, handling authentication, validation, error states and version differences at the boundary.",
+        evidence:
+          "MedLattice and MedCode expose FastAPI-backed interfaces consumed by Next.js dashboards. VECTORA enforces coverage rules in its API so that England-only series are never presented as UK-wide.",
+        related: [...relatedAllProjects],
       },
       {
         name: "HL7 v2",
         slug: "hl7-v2",
         level: "developing",
         capability:
-          "I am developing my knowledge of HL7 v2 message-based clinical interoperability. I focus on message structure, segments, fields and the distinction between a documented standard and a validated integration.",
-        evidence: `This is explicitly a developing competency in my CV. I do not claim a completed HL7 v2 production interface or message broker. ${keepClaim}`,
+          "I am developing familiarity with HL7 v2 message structure, segments and fields, and with the difference between a documented standard and a validated integration.",
+        evidence:
+          "Listed as developing familiarity in my CV. I claim no completed HL7 v2 production interface.",
         related: [relatedExperience],
       },
       {
@@ -458,69 +648,53 @@ export const skills: SkillCategory[] = [
         slug: "smart-on-fhir",
         level: "developing",
         capability:
-          "I am developing my knowledge of SMART on FHIR application authorization and FHIR-access patterns. I distinguish the OAuth-based launch and permission model from a system that merely exports FHIR-shaped JSON.",
-        evidence: `This is explicitly a developing competency. MedLattice’s bounded FHIR R4 exports must not be presented as proof of a working SMART on FHIR integration. ${keepClaim}`,
-        related: [relatedMedlattice],
+          "I am developing familiarity with the SMART on FHIR authorisation and launch model for applications that access FHIR servers.",
+        evidence:
+          "Listed as developing familiarity in my CV. MedLattice's bounded FHIR exports must not be read as a SMART on FHIR integration.",
+        related: [relatedMedlattice, relatedExperience],
       },
     ],
   },
   {
     id: "security-delivery",
-    title: "Security, reliability and delivery",
-    /** Landing-card button label, verbatim from the copy master. */
-    readMore: "Read security, reliability and delivery",
+    title: "Software Quality, Security & Deployment",
+    group: "primary",
+    readMore: "Read about software quality, security and deployment",
     summary:
-      "I use server-side controls, tests, versioning and deployment processes to reduce unverified behavior.",
+      "I secure applications at the server, verify behaviour with automated tests and deliver through versioned workflows: pytest, Jest, Playwright, GitHub Actions and Docker.",
     introduction:
-      "I treat security and verification as properties of service behavior, not decorative labels. Server-side controls, controlled execution, clear evidence and repeatable builds help me understand what a system is allowed to do and how I know it behaves correctly.",
+      "Quality and security are properties of how a service behaves, not labels. I enforce them where they cannot be bypassed: on the server, in the tests and in the pipeline that carries a change towards release.",
     howICheck:
-      "I assess authentication boundaries, role enforcement, failure handling, regression tests, artifacts and operational reproducibility. MedCode documents restricted execution and immutable evidence; MedLattice documents role-aware workflows and automated validation.",
-    review:
-      "When I review this part of a system, I ask what is enforced at the server, how failures are recorded and which tests or operations establish the claimed level of assurance.",
+      "I review authentication and role checks, the test suites and their recorded results, and the pipeline and packaging that carry a change to a working deployment.",
     items: [
       {
-        name: "Server-side RBAC",
-        slug: "server-side-rbac",
+        name: "Role-based access control",
+        slug: "role-based-access-control",
         level: "core",
         capability:
-          "I use role-based access control to keep authorization in the server rather than relying on hidden client controls. Every sensitive action should verify permissions against its actual operation and resource.",
-        evidence: `MedLattice documents data engineer, analyst and reviewer administrator roles and server-side checks; MedCode controls who may invoke restricted evaluation operations. ${keepClaim}`,
-        related: [relatedMedlattice, relatedMedcode],
-      },
-      {
-        name: "Hashed sessions and scrypt",
-        slug: "hashed-sessions-and-scrypt",
-        level: "core",
-        capability:
-          "I use hashed session handling and password-based key-derivation concepts to limit the value of exposed credentials and stored session data. I distinguish a secure design from an independently audited authentication system.",
-        evidence: `I include hashed sessions and scrypt among my documented security skills. MedLattice documents authentication controls, but I do not claim external penetration-testing certification. ${keepClaim}`,
-        related: [relatedMedlattice],
+          "I enforce authorisation on the server so that every sensitive operation checks the caller's role against the actual resource, regardless of what the interface hides.",
+        evidence:
+          "MedLattice implements data engineer, analyst and reviewer administrator roles with server-side checks. At Atlanai AI I define acceptance criteria for authentication and access boundaries.",
+        related: [relatedMedlattice, relatedExperience],
       },
       {
         name: "Audit trails",
         slug: "audit-trails",
         level: "core",
         capability:
-          "I use audit records to preserve who changed a decision, when it happened and which source record was involved. Append-only histories make later review more trustworthy than mutable status fields alone.",
-        evidence: `MedLattice records import and review events; MedCode documents append-only verdicts, audits and content-addressed evidence. ${keepClaim}`,
+          "I record who changed a decision, when and why in append-only audit records that later review can trust.",
+        evidence:
+          "MedLattice records import, review and publication events. MedCode appends verdicts and audits rather than modifying prior records.",
         related: [relatedMedlattice, relatedMedcode],
-      },
-      {
-        name: "Server-side validation",
-        slug: "server-side-validation",
-        level: "core",
-        capability:
-          "I validate inputs at service boundaries and, where appropriate, enforce important invariants again at the database layer. Frontend checks can improve usability but cannot be the security authority.",
-        evidence: `My clinical API roles record validation work; MedLattice includes FastAPI/Pydantic checks and database constraints. ${keepClaim}`,
-        related: [relatedMedlattice],
       },
       {
         name: "OAuth 2.0",
         slug: "oauth-2-0",
         level: "core",
         capability:
-          "I use OAuth 2.0 concepts to reason about delegated access, scopes and token boundaries. An authorization flow needs correct server-side enforcement and threat modeling, not just a login button.",
-        evidence: `I include OAuth 2.0 in my documented security toolkit. I do not claim a named third-party OAuth integration in a featured project unless the repository documents one. ${keepClaim}`,
+          "I use OAuth 2.0 concepts to reason about delegated access, scopes and token boundaries, with server-side enforcement behind every flow.",
+        evidence:
+          "Part of my documented security toolkit. I claim no named third-party OAuth integration in a portfolio project without repository evidence.",
         related: [relatedExperience],
       },
       {
@@ -528,8 +702,9 @@ export const skills: SkillCategory[] = [
         slug: "jwt",
         level: "core",
         capability:
-          "I use JWT as one possible signed-token format and assess its issuer, audience, expiry and verification requirements. A token format does not replace authorization policy.",
-        evidence: `I include JWT in my documented security toolkit. The public case studies focus on server-side role controls, so I do not overstate a specific JWT deployment. ${keepClaim}`,
+          "I treat JSON Web Tokens as one signed-token format and assess issuer, audience, expiry and verification requirements; a token format never replaces an authorisation policy.",
+        evidence:
+          "Part of my documented security toolkit. The portfolio case studies rely on server-side role controls.",
         related: [relatedExperience],
       },
       {
@@ -537,17 +712,19 @@ export const skills: SkillCategory[] = [
         slug: "pytest",
         level: "core",
         capability:
-          "I use pytest to turn backend requirements into repeatable unit, integration, API and security checks. Test outcomes are meaningful only alongside the version and environment that produced them.",
-        evidence: `MedLattice documents 129 passing pytest tests; MedCode documents 93 backend tests in its original verification environment; VECTORA’s local report records 106 backend tests. ${keepClaim}`,
-        related: [relatedMedlattice, relatedMedcode, relatedVectora],
+          "I use pytest for unit, integration, API and security tests so that backend requirements become repeatable checks.",
+        evidence:
+          "MedLattice records 129 passing pytest tests and MedCode 93 backend tests, both recorded on 30 December 2026. VECTORA's repository documents 106 backend tests.",
+        related: [...relatedAllProjects],
       },
       {
         name: "Jest",
         slug: "jest",
         level: "core",
         capability:
-          "I use Jest to check JavaScript and TypeScript units with deterministic fixtures and controlled expectations. I keep unit-test evidence separate from full browser verification.",
-        evidence: `MedLattice documents 5 Jest tests and MedCode documents 12 Jest tests in their recorded verification environments. ${keepClaim}`,
+          "I use Jest for JavaScript and TypeScript unit tests with deterministic fixtures.",
+        evidence:
+          "MedLattice records 5 Jest tests and MedCode 12 Jest unit tests in their documented environments.",
         related: [relatedMedlattice, relatedMedcode],
       },
       {
@@ -555,96 +732,123 @@ export const skills: SkillCategory[] = [
         slug: "playwright",
         level: "core",
         capability:
-          "I use Playwright for browser-level flows, navigation and interface regression checks. It helps expose failures that static type checking and unit tests cannot reveal.",
-        evidence: `MedLattice records 7 Playwright scenarios; MedCode records 14 checks; VECTORA’s local report documents 117 browser tests. ${keepClaim}`,
-        related: [relatedMedlattice, relatedMedcode, relatedVectora],
+          "I use Playwright for browser-level flows, accessibility and regression checks across desktop and mobile widths.",
+        evidence:
+          "MedLattice records 7 Playwright scenarios, MedCode 14 checks and VECTORA 117 tests including accessibility scans on every route. This portfolio's own suite runs on Playwright.",
+        related: [...relatedAllProjects],
       },
       {
-        name: "Docker Compose configuration",
-        slug: "docker-compose-configuration",
+        name: "Postman",
+        slug: "postman",
         level: "core",
         capability:
-          "I use Docker Compose configuration to define cooperating services, networks and environment expectations in a reproducible way. A valid configuration is not the same as a verified clean-machine deployment.",
-        evidence: `MedLattice and MedCode include Docker Compose documentation but their earlier publication evidence did not confirm a clean-machine run. VECTORA’s local report says its Compose stack was authored but not executed. ${keepClaim}`,
-        related: [relatedMedlattice, relatedMedcode, relatedVectora],
-      },
-      {
-        name: "GitHub Actions",
-        slug: "github-actions",
-        level: "core",
-        capability:
-          "I use GitHub Actions to automate linting, tests, builds and release checks with versioned workflow files. A pipeline definition is only operationally verified after it runs on the target service.",
-        evidence: `The portfolio has a reported successful GitHub Pages workflow. VECTORA’s local report says its GitHub Actions workflow was rehearsed locally, not run on GitHub. ${keepClaim}`,
-        related: [relatedVectora],
+          "I use Postman to explore, document and test API requests during development and integration.",
+        evidence:
+          "Listed in my CV's quality and delivery toolkit, and used for manual API checks alongside the automated suites.",
+        related: [relatedExperience],
       },
       {
         name: "Git and GitHub",
         slug: "git-and-github",
         level: "core",
         capability:
-          "I use Git to preserve incremental changes and GitHub to make source and engineering evidence inspectable. Clear commit history supports review and avoids silently replacing earlier work.",
-        evidence: `MedLattice and MedCode have public repositories, while VECTORA’s separate local report records 16 commits pending publication. ${keepClaim}`,
-        related: [relatedMedlattice, relatedMedcode, relatedVectora],
+          "I use Git for incremental, reviewable history and GitHub for source, review and engineering evidence.",
+        evidence:
+          "All three portfolio projects and this site are public GitHub repositories with documented history.",
+        related: [...relatedAllProjects],
+      },
+      {
+        name: "GitHub Actions",
+        slug: "github-actions",
+        level: "core",
+        capability:
+          "I define CI workflows that lint, type-check, test and build so that a change is verified before it merges or deploys.",
+        evidence:
+          "VECTORA's workflow runs backend, frontend, deployed end-to-end and secret-scan jobs, all green on commit ccd45d0. This portfolio deploys through a GitHub Actions workflow.",
+        related: [relatedVectora],
       },
       {
         name: "Linux",
         slug: "linux",
         level: "core",
         capability:
-          "I use Linux as a development and verification environment for command-line builds, test services and automation. I document environment assumptions so evidence can be interpreted correctly.",
-        evidence: `The public project reports document Linux-based verification environments; I do not equate a test host with an independently managed production platform. ${keepClaim}`,
+          "I use Linux as my development and verification environment for command-line builds, test services and automation.",
+        evidence:
+          "The portfolio projects record Linux-based verification environments. I do not equate a test host with a managed production platform.",
         related: [relatedExperience],
+      },
+      {
+        name: "Docker",
+        slug: "docker",
+        level: "core",
+        capability:
+          "I containerise application services with Docker so that dependencies and runtime expectations are explicit and repeatable.",
+        evidence:
+          "At ivolve Care and Support I containerised selected services with Docker. MedLattice and MedCode provide Compose configurations that have not been verified on a clean machine.",
+        related: [relatedExperience, relatedMedlattice, relatedMedcode],
+      },
+      {
+        name: "Docker Compose",
+        slug: "docker-compose-configuration",
+        level: "core",
+        capability:
+          "I define cooperating services, networks and environment expectations in Docker Compose files for local and reference deployments.",
+        evidence:
+          "MedLattice and MedCode document Compose stacks that were not executed in their build environments. VECTORA's container image is defined but has not been built.",
+        related: [...relatedAllProjects],
       },
       {
         name: "Kubernetes",
         slug: "kubernetes",
-        level: "core",
+        level: "developing",
         capability:
-          "I understand Kubernetes fundamentals, including deployment patterns and service orchestration concepts, and continue developing that knowledge. Configuration familiarity is not evidence of administering a production cluster.",
-        evidence: `My ivolve Care and Support role records exploring Kubernetes deployment patterns. I explicitly describe this as fundamentals. ${keepClaim}`,
+          "I understand Kubernetes fundamentals, including deployment and service orchestration concepts, and continue developing that knowledge.",
+        evidence:
+          "My ivolve Care and Support role recorded exploratory Kubernetes work only. I do not claim production cluster administration.",
         related: [relatedExperience],
       },
       {
         name: "AWS",
         slug: "aws",
-        level: "core",
+        level: "developing",
         capability:
-          "I include AWS in my infrastructure toolkit and evaluate cloud-service choices against access control, reproducibility and operational requirements. A service name alone is not proof of an architecture deployed there.",
-        evidence: `I include AWS in my documented infrastructure toolkit. None of the featured project evidence is presented as confirmation of a production AWS deployment. ${keepClaim}`,
+          "I include AWS in my infrastructure toolkit and evaluate cloud services against access control, reproducibility and operational needs.",
+        evidence:
+          "Documented toolkit competence. No portfolio project claims a production AWS deployment.",
         related: [relatedExperience],
       },
       {
         name: "Vercel",
         slug: "vercel",
-        level: "core",
+        level: "developing",
         capability:
-          "I include Vercel among frontend deployment platforms I know and distinguish static publishing from server-backed application hosting. Route behavior and environment controls must match the host.",
-        evidence: `I include Vercel in my documented frontend deployment toolkit. This portfolio uses GitHub Pages, and I do not claim a Vercel production deployment for VECTORA. ${keepClaim}`,
-        related: [relatedVectora],
+          "I include Vercel among the frontend platforms I know, distinguishing static publishing from server-backed hosting.",
+        evidence:
+          "Documented toolkit competence. This portfolio is hosted on GitHub Pages and no Vercel deployment is claimed.",
+        related: [relatedExperience],
       },
     ],
   },
   {
     id: "ai-evaluation",
-    title: "AI and machine learning evaluation",
-    /** Landing-card button label, verbatim from the copy master. */
-    readMore: "Read AI and machine learning evaluation",
+    title: "AI Evaluation Tooling",
+    group: "supporting",
+    readMore: "Read about AI evaluation tooling",
     summary:
-      "I design reproducible evaluation workflows and use evidence to judge models, code and failure modes.",
+      "Supporting capability: Python-based evaluation tooling for clinical AI systems, developed at GenMD and applied in MedCode Assurance Lab.",
     introduction:
-      "I approach model evaluation by separating the task definition from the system being judged. A credible score needs controlled inputs, explicit criteria, reliable reference behavior and visibility into failures.",
+      "AI evaluation supports my engineering work rather than defining it. I build the Python tooling, executable benchmarks and deterministic checks that measure what a model or a coding agent actually did, and I report the results as engineering evidence.",
     howICheck:
-      "My GenMD work covers clinical AI benchmarks and evaluation pipelines. MedCode Assurance Lab provides a reproducible software-assurance case study with independent tests, deterministic verdicts and 52 recorded replay demonstrations.",
-    review:
-      "When I assess a model or coding system, I ask who defined the expected answer, what inputs were controlled, how failures are classified and whether the evidence can be reproduced.",
+      "I assess evaluation code by its reproducibility, the independence of its reference tests and the traceability of every result back to a pinned task and a recorded run.",
     items: [
       {
         name: "PyTorch",
         slug: "pytorch",
         level: "core",
         capability:
-          "I use PyTorch in model assessment workflows where tensor-based computation and controlled inference are needed. I care about repeatable inputs and interpretation of outputs more than a model score in isolation.",
-        evidence: `My GenMD experience explicitly records Python evaluation pipelines using PyTorch and comparisons across model runs. ${keepClaim}`,
+          "I use PyTorch in model-assessment workflows where controlled inference and repeatable inputs matter.",
+        evidence:
+          "My GenMD role records Python evaluation pipelines built on PyTorch.",
         related: [relatedExperience],
       },
       {
@@ -652,85 +856,45 @@ export const skills: SkillCategory[] = [
         slug: "hugging-face-transformers",
         level: "core",
         capability:
-          "I use Hugging Face Transformers to work with pretrained model interfaces and evaluation workloads. Model version, tokenizer behavior and task setup must be recorded to interpret results.",
-        evidence: `My GenMD role records Transformers-based evaluation pipelines for clinical AI tasks, alongside reproducible reports. ${keepClaim}`,
+          "I work with pretrained model interfaces through Hugging Face Transformers, recording model versions, tokenisers and task setups so that results can be interpreted.",
+        evidence:
+          "My GenMD role records Transformers-based evaluation pipelines for clinical AI tasks.",
         related: [relatedExperience],
       },
       {
-        name: "LangChain",
-        slug: "langchain",
+        name: "Deterministic test oracles",
+        slug: "deterministic-test-oracles",
         level: "core",
         capability:
-          "I use LangChain concepts within tool-using and model-connected workflows and assess how each component affects retrieval, context and response behavior. Framework integration does not itself establish factual correctness.",
-        evidence: `I include LangChain in my documented AI toolkit. I do not claim that MedCode’s deterministic verdict engine was implemented in LangChain. ${keepClaim}`,
-        related: [relatedMedcode],
+          "I use independently specified tests as oracles that decide deterministically whether software behaviour meets a requirement.",
+        evidence:
+          "MedCode implements PASS, FAIL, CRITICAL_FAIL and INVALID_RUN decisions using hash-pinned tasks and protected reference tests.",
+        related: [relatedMedcode, relatedExperience],
       },
       {
-        name: "FAISS",
-        slug: "faiss",
+        name: "Automated grading and failure analysis",
+        slug: "automated-grading-and-failure-analysis",
         level: "core",
         capability:
-          "I use FAISS concepts for efficient similarity search in embedding-based workflows. Retrieval candidates require relevance checks and an evaluation strategy before they can support reliable answers.",
-        evidence: `I include FAISS in my documented AI toolkit. The featured public project evidence does not establish a deployed FAISS service, so I do not claim one. ${keepClaim}`,
-        related: [relatedExperience],
-      },
-      {
-        name: "MLflow",
-        slug: "mlflow",
-        level: "core",
-        capability:
-          "I use MLflow concepts for recording model parameters, artifacts and experiment comparison. Tracking an experiment makes it inspectable but does not replace independent evaluation.",
-        evidence: `I include MLflow in my documented AI toolkit. I do not attach unverified MLflow experiment results to the featured projects. ${keepClaim}`,
-        related: [relatedExperience],
-      },
-      {
-        name: "Controlled coding-agent evaluation",
-        slug: "controlled-coding-agent-evaluation",
-        level: "core",
-        capability:
-          "I evaluate coding-agent outputs against controlled tasks, approved inputs and independent acceptance checks. The result must follow an explicit adjudication policy rather than a persuasive explanation from the agent.",
-        evidence: `MedCode Assurance Lab documents trusted-sample restrictions, hash-pinned task manifests and four deterministic verdict categories. ${keepClaim}`,
-        related: [relatedMedcode],
-      },
-      {
-        name: "Deterministic benchmarks and oracles",
-        slug: "deterministic-benchmarks-and-oracles",
-        level: "core",
-        capability:
-          "I use independently specified tests as oracles to decide whether software behavior meets a requirement. Determinism matters when repeated runs should not change the decision without a changed input or policy.",
-        evidence: `MedCode documents a 12-task benchmark, independent behavioral oracles and PASS, FAIL, CRITICAL_FAIL and INVALID_RUN outcomes. ${keepClaim}`,
-        related: [relatedMedcode],
-      },
-      {
-        name: "Reproducible evaluation design",
-        slug: "reproducible-evaluation-design",
-        level: "core",
-        capability:
-          "I design evaluations with versioned criteria, repeatable fixtures and traceable evidence. I separate a fresh execution result from a historical test record.",
-        evidence: `My GenMD role records reproducible model reports; MedCode documents 52 recorded sanitized replays and versioned evaluation evidence. ${keepClaim}`,
-        related: [relatedMedcode],
-      },
-      {
-        name: "Evidence management",
-        slug: "evidence-management",
-        level: "core",
-        capability:
-          "I organize evaluations so inputs, decisions, outputs and limitations can be reviewed together. A dashboard should present the canonical record rather than an independently editable summary.",
-        evidence: `MedCode’s CLI, REST API and dashboard reference canonical evidence, with append-only records and content-addressed artifacts. ${keepClaim}`,
-        related: [relatedMedcode],
+          "I implement automated graders and structured rubrics, and analyse failure modes such as incorrect outputs or malformed tool calls, documenting actionable defects.",
+        evidence:
+          "At GenMD I implemented scoring functions and graders and investigated software and model failure modes for engineering review.",
+        related: [relatedExperience, relatedMedcode],
       },
     ],
   },
 ];
 
-/** Expertise landing copy, transcribed verbatim from the copy master. */
 export const skillsLanding = {
   h1: "Technical expertise",
   introduction:
-    "I use programming languages, frameworks and data systems as parts of a larger engineering process. Here I explain what each capability does, how I apply it, where it connects to my work and what I have not claimed to implement. The six categories below lead to detailed technical reading pages, and every badge opens its matching explanation.",
-  sectionHeading: "Explore by engineering purpose",
+    "I organise my expertise around the disciplines used to build healthcare software: software engineering and architecture, full-stack frontend development, backend engineering and APIs, databases and application integration, healthcare technology and interoperability, and software quality, security and deployment. Each category opens a reading page that explains every capability, the evidence behind it and where the claim stops.",
+  sectionHeading: "Explore by engineering discipline",
+  supportingHeading: "Supporting capability",
+  supportingNote:
+    "AI evaluation is a supporting capability rather than a professional identity. I developed it at GenMD and applied it in MedCode Assurance Lab, where it verifies healthcare software changes rather than positioning me as an AI specialist.",
   statusNote:
-    "I label HL7 v2 and SMART on FHIR as developing competencies and Kubernetes as fundamentals. A skill listed in my CV is not automatically evidence that I deployed it in one of the public projects.",
+    "I label HL7 v2 and SMART on FHIR as developing familiarity, and Kubernetes, AWS and Vercel as toolkit-level competencies. A skill listed in my CV is not automatically evidence that I deployed it in one of the public projects; each entry says where the evidence stops.",
   /** Detail-page shared labels. */
   capabilitiesHeading: "Capabilities in this area",
   backLabel: "Back to Expertise",
@@ -757,8 +921,7 @@ export function skillHref(label: string): string | undefined {
 
 /**
  * Owner-approved hero Core Stack (31 December 2026 instruction), in the exact
- * display order. Docker links to the documented Docker Compose configuration
- * section, which is where that competency is recorded.
+ * display order. Each badge resolves to its anchored reading destination.
  */
 export const coreStack = [
   "Python",
@@ -775,15 +938,7 @@ export const coreStack = [
   "Docker",
 ] as const;
 
-const coreStackDestinations: Record<string, string> = {
-  Docker: "/skills/security-delivery/#docker-compose-configuration",
-};
-
 /** Resolve a Core Stack badge to its exact anchored reading destination. */
 export function coreStackHref(label: string): string {
-  const override = coreStackDestinations[label];
-  if (override) {
-    return override;
-  }
   return skillHref(label) ?? "/skills/";
 }

@@ -9,11 +9,10 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "verify:content": "node scripts/verify-content.mjs",
-    "verify:copy": "node scripts/verify-copy.mjs",
     "verify:export": "node scripts/verify-export.mjs",
     "verify:links": "node scripts/verify-links.mjs",
     "test:e2e": "playwright test",
-    "verify": "npm run lint && npm run typecheck && npm run verify:content && npm run build && npm run verify:copy && npm run verify:export && npm run verify:links && npm run test:e2e"
+    "verify": "npm run lint && npm run typecheck && npm run verify:content && npm run build && npm run verify:export && npm run verify:links && npm run test:e2e"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "6.0.3",

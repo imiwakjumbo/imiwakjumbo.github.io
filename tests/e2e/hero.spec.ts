@@ -35,10 +35,10 @@ test.describe("unified hero panel", () => {
     await expect(panel.locator(".role-badge")).toHaveCount(3);
     await expect(
       panel.getByText(
-        "I design and build reliable APIs, data platforms and evaluation systems, with deep experience in healthcare."
+        "I design, build and test full-stack software applications for healthcare technology, combining modern frontend development, backend engineering, secure APIs, database integration and reliable system architecture."
       )
     ).toBeVisible();
-    await expect(panel.getByRole("link", { name: "Explore Projects" })).toBeVisible();
+    await expect(panel.getByRole("link", { name: "Explore Software Projects" })).toBeVisible();
     await expect(panel.getByRole("link", { name: "View Experience" })).toBeVisible();
     await expect(panel.locator(".tech-chip")).toHaveCount(12);
     await expect(panel.locator(".contact-badge")).toHaveCount(3);
@@ -342,9 +342,9 @@ test.describe("hero across viewports", () => {
       );
       // Every role badge label renders fully.
       for (const label of [
-        "SOFTWARE & AI ENGINEER",
+        "SOFTWARE ENGINEER",
         "FULL-STACK DEVELOPER",
-        "DATA ANALYTICS",
+        "HEALTHTECH ENGINEER",
       ]) {
         const badge = page.locator(".role-badge", { hasText: label });
         await expect(badge).toHaveCount(1);

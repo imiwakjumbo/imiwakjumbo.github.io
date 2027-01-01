@@ -6,7 +6,7 @@ import { projects, projectsPage } from "@/content/projects";
 import { createPageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = createPageMetadata({
-  title: "Engineering projects",
+  title: "Software engineering projects",
   description: projectsPage.introduction,
   path: "/projects/",
 });

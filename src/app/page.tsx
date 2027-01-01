@@ -27,6 +27,7 @@ function SectionDivider() {
 
 export default function HomePage() {
   const recentRoles = experience.slice(0, 3);
+  const primaryCategories = skills.filter((category) => category.group === "primary");
 
   return (
     <>
@@ -62,7 +63,7 @@ export default function HomePage() {
             description={<p>{profile.home.expertiseBody}</p>}
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {skills.map((category) => (
+            {primaryCategories.map((category) => (
               <ExpertiseCard key={category.id} category={category} limit={6} />
             ))}
           </div>
@@ -120,7 +121,7 @@ export default function HomePage() {
             />
           </div>
           <div className="mt-10">
-            <ExperienceTimeline roles={recentRoles} />
+            <ExperienceTimeline roles={recentRoles} bulletLimit={2} />
           </div>
           <p className="mt-8">
             <Link

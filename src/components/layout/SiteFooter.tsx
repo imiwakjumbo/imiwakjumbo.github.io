@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { primaryNav, site } from "@/content/site";
+import { footerNav, site } from "@/content/site";
 
 export function SiteFooter() {
   return (
@@ -16,7 +16,7 @@ export function SiteFooter() {
             Navigation
           </h2>
           <ul className="mt-4 grid grid-cols-2 gap-2">
-            {primaryNav.map((item) => (
+            {footerNav.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}

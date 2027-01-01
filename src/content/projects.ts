@@ -14,7 +14,7 @@ export type CoverageItem = {
 export type Project = {
   slug: string;
   name: string;
-  /** Card and case-study subtitle. */
+  /** Card and case-study subtitle, matching the final CV project title. */
   descriptor: string;
   /** Card body on the projects listing and home preview. */
   cardBody: string;
@@ -29,19 +29,21 @@ export type Project = {
     isPublic: boolean;
     /** Button label rendered when the repository is publicly accessible. */
     buttonLabel?: string;
-    /** Label above the URL while publication is in progress. */
-    intendedLabel?: string;
-    /** Status line under the URL while publication is in progress. */
-    statusText?: string;
   };
   caseStudy: {
     /** Case-study subtitle (distinct from the listing-card descriptor). */
     subtitle: string;
+    /** User context and what the application is. */
     opening: string;
+    /** Problem and user context. */
     problem: string;
+    /** Functional scope: implemented features, one bullet each. */
+    scope: string[];
     architectureHeading: string;
     /** Paragraph; **bold** and `code` spans render as such. */
     architecture: string;
+    /** Personal contribution, including AI-assisted development attribution. */
+    contribution: string;
     decisions: ProjectDecision[];
     verificationHeading: string;
     /** Paragraphs; **bold** and `code` spans render as such. */
@@ -55,32 +57,29 @@ export type Project = {
   };
 };
 
-/** Projects listing page copy, transcribed verbatim from the copy master. */
+/** Projects listing page copy. */
 export const projectsPage = {
-  h1: "Selected engineering projects",
+  h1: "Selected Software Engineering Projects",
   introduction:
-    "I develop and evaluate software by connecting the problem to its data model, application architecture and verification evidence. I describe what is implemented, what has been tested and what remains outside the verified scope. Each project opens a full reading page first, followed by its repository destination.",
+    "Three healthcare software applications, each presented as an engineering case study: the problem it solves, its functional scope, its architecture, my contribution, the decisions behind it, the tests behind its claims and the limits of what has been verified. Test figures are attributed to the repository record that documents them.",
   backLabel: "Back to Home",
   cardAction: "Read case study",
   allProjects: "All projects",
 } as const;
 
 /**
- * Three featured projects ordered MedLattice, MedCode Assurance Lab, VECTORA.
- *
- * All visitor-facing copy is transcribed verbatim from the approved website
- * copy master. VECTORA is locally implemented and tested; its GitHub
- * repository is not yet publicly accessible, so the exact stored URL is
- * displayed as selectable text with a publication-in-progress status until
- * the destination resolves.
+ * Three featured projects ordered MedLattice, MedCode Assurance Lab, VECTORA
+ * (the order and titles of the final CV). All three repositories were
+ * verified public in January 2027; recorded test results are labelled as
+ * documented evidence rather than re-run figures.
  */
 export const projects: Project[] = [
   {
     slug: "medlattice",
-    name: "MedLattice",
-    descriptor: "Clinical data quality, analytics and bounded FHIR R4 interoperability.",
+    name: "MedLattice™",
+    descriptor: "Full-Stack Healthcare Integration & Interoperability Platform",
     cardBody:
-      "I built a reproducible demonstration platform that processes synthetic laboratory records through documented validation, exception review, auditable publication and bounded FHIR R4 exports.",
+      "A full-stack healthcare application, developed with AI assistance under my direction, that imports synthetic laboratory records through validated, reviewed and audited workflows and publishes bounded FHIR R4 resources.",
     cardCta: "Read MedLattice case study",
     status: {
       kind: "public-source",
@@ -92,39 +91,51 @@ export const projects: Project[] = [
       buttonLabel: "View MedLattice repository",
     },
     caseStudy: {
-      subtitle: "Healthcare data quality, clinical analytics and bounded FHIR R4 interoperability",
+      subtitle: "Full-Stack Healthcare Integration & Interoperability Platform",
       opening:
-        "I built MedLattice as a reproducible, AI-assisted software engineering demonstration of how synthetic clinical and laboratory records can move from uncertain source files to validated, auditable outputs. The system is not a clinical product and does not process real patient data.",
+        "MedLattice is a full-stack healthcare integration application: a Next.js and React frontend, a Python and FastAPI backend and PostgreSQL persistence, built to show how uncertain source files become validated, auditable application records. Every record it processes is synthetic. It is not a clinical product, a medical device or a FHIR server.",
       problem:
-        "I wanted to address the gap between receiving a data file and trusting the records it contains. Laboratory exports can contain missing identifiers, malformed timestamps, duplicate entries, unsupported units and inconsistent relationships. If those defects are hidden by a dashboard, users may mistake clean presentation for dependable data. I designed the workflow around visible validation and review before publication.",
-      architectureHeading: "Architecture and data flow",
+        "Healthcare applications rarely receive clean input. Laboratory exports arrive as CSV or JSON files with missing identifiers, malformed timestamps, duplicate rows, unsupported units and broken relationships. If an application hides those defects behind a dashboard, its users mistake tidy presentation for dependable records. The software problem was to build an application in which every record is validated, every exception is reviewed by a person and every publication is traceable.",
+      scope: [
+        "Schema preflight and byte-exact source archive with SHA-256 provenance for every import",
+        "Repeat-safe imports that recognise identical files instead of duplicating published records",
+        "Ten documented validation rules with a reviewed accept-or-reject workflow for exceptions",
+        "Transactional publication of normalised patients, observations and reports",
+        "Role-based access for data engineer, analyst and reviewer administrator users, with an append-only audit trail",
+        "Bounded FHIR R4 Patient, Observation and DiagnosticReport exports with local reference integrity",
+        "Quality reporting with explicit denominators",
+      ],
+      architectureHeading: "Architecture",
       architecture:
-        "I use Python and FastAPI for API and application logic, Pydantic for boundary validation, PostgreSQL 17 for constrained persistence, and Next.js, React and TypeScript for the review interface. The workflow begins with a schema preflight and byte-exact SHA-256 archival of CSV or JSON inputs. It identifies repeat submissions idempotently, applies ten named quality rules, sends exceptions to a reviewed accept/reject workflow and publishes normalized patients, observations and reports within a transaction. Pandas and NumPy generate quality metrics with explicit denominators. Bounded FHIR R4 Patient, Observation, DiagnosticReport and Bundle output is validated for structure and local references.",
+        "The application is a modular monolith. A Next.js, React and TypeScript dashboard talks to a FastAPI service layer whose modules cover authentication, imports, validation, review, FHIR export, analytics and audit. Pydantic models validate requests at the boundary, the service layer enforces the application rules, and PostgreSQL 17 holds imports, findings, decisions and published resources under constraints, accessed through psycopg 3. Pandas and NumPy support the quality reports.",
+      contribution:
+        "I directed AI-assisted development of MedLattice: I set the requirements and architecture, reviewed generated code against the functional specifications, and verified behaviour with the test suites before accepting it. The repository records what was implemented. I do not claim that every component was authored manually, and I do not claim hospital deployment, clinical validation or regulatory certification.",
       decisions: [
         {
           lead: "Validate before presenting.",
-          text: "I retain rejected or ambiguous records with enough context for review rather than quietly replacing their values.",
+          text: "Rejected or ambiguous records are retained with enough context for review rather than quietly corrected.",
         },
         {
           lead: "Make source identity repeatable.",
-          text: "I use content hashes and idempotent import behavior so the same file does not produce duplicated published records.",
+          text: "Content hashes and repeat-safe import behaviour stop the same file from producing duplicate published records.",
         },
         {
           lead: "Protect publication boundaries.",
-          text: "I use server-side role checks, constrained data writes and auditable decisions to separate inspection from publication.",
+          text: "Server-side role checks, constrained writes and auditable decisions separate inspection from publication.",
         },
         {
           lead: "Define interoperability honestly.",
-          text: "I publish a bounded FHIR R4 subset. I do not claim full FHIR search, write, terminology services or SMART on FHIR integration.",
+          text: "The application publishes a bounded FHIR R4 subset and does not claim FHIR search, write, terminology services or SMART on FHIR integration.",
         },
       ],
-      verificationHeading: "Verification and results",
+      verificationHeading: "Testing and documented evidence",
       verification: [
-        "I use the repository’s documented verification record to describe the tested scope. Against the recorded public commit `fa2fc01174b4`, the evidence lists **129 passing pytest tests**, **5 Jest tests** and **7 Playwright browser scenarios**. A 10,000-record fixture averaged **11.6 seconds across three runs** against a 60-second gate. The recorded quality oracle detected its seeded and held-out defects with no false positives in that fixture set. These are historical environment-specific observations, not a new independent run and not general clinical performance guarantees.",
+        "The repository records **129 passing pytest tests**, **5 Jest tests** and **7 Playwright browser scenarios**, observed on 30 December 2026 against the recorded public commit `fa2fc01174b4` in a documented environment (Debian 13, 2 vCPU, PostgreSQL 17.12). A 10,000-record fixture averaged **11.6 seconds across three runs** against a 60-second gate.",
+        "These are previously documented test results. I have not re-run them for this portfolio, and they say nothing about clinical performance.",
       ],
-      limitationsHeading: "Limitations and correct interpretation",
+      limitationsHeading: "Release and implementation limits",
       limitationsParagraphs: [
-        "All patient and laboratory records used here are synthetic. Structural FHIR validation is not equivalent to full terminology validation or conformance as an interoperable server. Earlier evidence documents Docker Compose configuration without a verified clean-machine deployment. I present MedLattice as a reproducible engineering demonstration, not a deployed healthcare service.",
+        "All patient and laboratory records are synthetic. Structural FHIR validation is not full terminology validation or conformance as an interoperable server. The Docker Compose configuration was not executed in the environment where the repository was built, so a clean-machine installation is unverified. MedLattice is a reproducible software engineering demonstration, not a deployed healthcare service.",
       ],
       coverageItems: [],
       visual: { asset: "medlattice" },
@@ -133,9 +144,9 @@ export const projects: Project[] = [
   {
     slug: "medcode-assurance-lab",
     name: "MedCode Assurance Lab",
-    descriptor: "Healthcare AI coding evaluation and software assurance.",
+    descriptor: "Healthcare Software Testing & AI Code Assurance",
     cardBody:
-      "I developed a controlled evaluation workbench that judges healthcare software changes against independent tests and records deterministic verdicts with traceable evidence.",
+      "A Python and FastAPI assurance application with a command-line interface and Next.js dashboard that runs healthcare software coding tasks against protected reference tests and records deterministic, traceable verdicts.",
     cardCta: "Read MedCode case study",
     status: {
       kind: "restricted-source",
@@ -147,39 +158,49 @@ export const projects: Project[] = [
       buttonLabel: "View MedCode repository",
     },
     caseStudy: {
-      subtitle: "Healthcare AI coding evaluation and software assurance",
+      subtitle: "Healthcare Software Testing & AI Code Assurance",
       opening:
-        "I built MedCode Assurance Lab to examine whether AI-generated changes to healthcare software preserve the behavior that matters. A plausible patch is not automatically a correct patch. I use independently controlled tests, deterministic adjudication and auditable records to make that distinction inspectable.",
+        "MedCode Assurance Lab is a software assurance application for healthcare code changes. It asks a narrow engineering question: when an AI coding agent proposes a change to healthcare software, does the resulting code still behave correctly? A plausible patch is not a correct patch, so the application replaces judgement by description with judgement by executable tests.",
       problem:
-        "AI coding agents can produce and repair code quickly, but the risks are not limited to syntax errors. A change may break clinical data integrity, FHIR references, API authorization, laboratory transformations, reporting or previously working behavior. I wanted an evaluation workflow that treats these failures explicitly, retains the evidence and cannot quietly rewrite a past result.",
-      architectureHeading: "Architecture and controlled execution",
+        "AI coding agents can produce and repair code quickly, but healthcare software carries invariants that a plausible change can break: record integrity, FHIR references, API authorisation, laboratory transformations and reporting. Teams needed a way to evaluate changes against tests the agent cannot influence, to keep the evidence and to make it impossible to quietly rewrite a past result.",
+      scope: [
+        "A verified registry of 12 healthcare software benchmark tasks with hash-pinned manifests",
+        "A restricted coordinator that executes only project-supplied, reviewed, hash-verified trusted samples",
+        "Independent behavioural oracles and a versioned adjudication policy producing PASS, FAIL, CRITICAL_FAIL and INVALID_RUN",
+        "Content-addressed evidence with append-only verdict and audit records",
+        "A Python command-line interface, a REST API and a Next.js dashboard that all read one canonical evaluation record",
+      ],
+      architectureHeading: "Architecture",
       architecture:
-        "I use Python, FastAPI and PostgreSQL 17 to support a canonical evaluation record, with a CLI and Next.js/React/TypeScript dashboard as separate ways to inspect it. The benchmark registry identifies tasks and pinned artifacts. A restricted coordinator accepts only project-supplied, reviewed, hash-verified trusted samples. Independent behavioral oracles and a versioned adjudication policy produce four results: **PASS**, **FAIL**, **CRITICAL_FAIL** and **INVALID_RUN**. Evidence is content-addressed, and new adjudications append records rather than modifying prior verdicts.",
+        "Python, FastAPI and PostgreSQL 17 support one canonical evaluation record. The command-line interface, the REST API and the Next.js, React and TypeScript dashboard are separate windows onto that record, so the displayed outcome cannot diverge from the stored evidence. A task registry identifies tasks and pinned artefacts, the restricted coordinator runs reviewed trusted samples in a fresh workspace under resource limits, independent oracles and the adjudication policy produce the verdict, and the evidence store content-addresses every artefact.",
+      contribution:
+        "I directed AI-assisted development of MedCode Assurance Lab: I defined the task schema, execution policy and adjudication rules, reviewed generated code against those specifications and validated behaviour with the test suites. The contribution statement follows the repository record and does not claim manual authorship of every component.",
       decisions: [
         {
-          lead: "Keep judgment separate from generation.",
-          text: "I do not let an AI coding agent redefine its own acceptance criteria. The independent tests establish what counts as correct behavior.",
+          lead: "Keep judgement separate from generation.",
+          text: "An AI coding agent never defines its own acceptance criteria. The independent tests establish what counts as correct behaviour.",
         },
         {
           lead: "Treat invalid runs distinctly.",
-          text: "I separate infrastructure or execution invalidity from a valid run that fails a behavioral test.",
+          text: "Infrastructure or execution invalidity is separated from a valid run that fails a behavioural test.",
         },
         {
           lead: "Protect execution boundaries.",
-          text: "The released evaluation workflow is restricted to reviewed trusted samples. General untrusted patch execution remains disabled rather than being described as sandboxed without evidence.",
+          text: "The released workflow is restricted to reviewed trusted samples, and general untrusted patch execution stays disabled rather than being described as sandboxed without evidence.",
         },
         {
           lead: "Make results reviewable.",
-          text: "The API, CLI and dashboard read one canonical evidence model so the displayed outcome cannot silently diverge.",
+          text: "The API, command-line interface and dashboard read one canonical evidence model, and new adjudications append records instead of modifying prior verdicts.",
         },
       ],
-      verificationHeading: "Verification and results",
+      verificationHeading: "Testing and documented evidence",
       verification: [
-        "The documented benchmark contains **12 validated healthcare coding tasks**, two in each of six categories, and **52 recorded sanitized replay demonstrations**. The original verification environment recorded **93 passing backend tests**, **12 Jest tests** and **14 Playwright checks**. A separate re-verification run without protected oracle assets recorded **52 passing backend tests and 41 skips**, alongside the reported frontend checks. I keep those two execution contexts separate instead of combining them into a single pass count.",
+        "The repository records **12 validated healthcare coding tasks**, two in each of six categories, and **52 sanitised recorded replays**. Its original verification environment recorded **93 passing backend tests**, **12 Jest unit tests** and **14 Playwright checks** on 30 December 2026 against public commit `deea54e11bf4`.",
+        "An independent re-verification on the same date, without the protected oracle assets, recorded **52 passing backend tests and 41 skips**. The two execution contexts are kept separate. These are previously documented results rather than a fresh run.",
       ],
-      limitationsHeading: "Limitations and correct interpretation",
+      limitationsHeading: "Release and implementation limits",
       limitationsParagraphs: [
-        "The source repository is public, but that does not make it a signed software release. The recorded evidence did not establish a clean-machine Docker deployment or an independent external security audit. The restricted coordinator is not authorization to execute arbitrary untrusted code. I describe what was tested and leave those security boundaries explicit.",
+        "The source repository is public, but that is a publication of source code, not a signed software release: no release artefact has been published and release verification fails closed by design. The recorded evidence does not establish a clean-machine Docker deployment, and no independent external security review has been performed. The restricted coordinator is not authorisation to execute arbitrary untrusted code.",
       ],
       coverageItems: [],
       visual: { asset: "medcode" },
@@ -187,80 +208,88 @@ export const projects: Project[] = [
   },
   {
     slug: "vectora",
-    name: "VECTORA",
-    descriptor: "Public-health analytics for UK local areas and international comparison.",
+    name: "VECTORA™",
+    descriptor: "Full-Stack Healthcare Web Application",
     cardBody:
-      "I implemented and locally tested data integration, geographic indicators, comparability controls and conditional forecasting. The source repository is being prepared for public access.",
+      "A full-stack web application, built with Python, FastAPI, PostgreSQL and React with TypeScript, that lets users explore UK public-health indicators through API-backed browsing, geographic comparison views and carefully gated analytical features.",
     cardCta: "Read VECTORA case study",
     status: {
-      kind: "in-progress",
-      short: "Locally implemented and tested | Repository publication in progress",
+      kind: "public-source",
+      short: "Public source | CI verified",
     },
     repository: {
       url: "https://github.com/imiwakjumbo/vectora-health-analytics",
-      isPublic: false,
-      intendedLabel: "Intended GitHub repository",
-      statusText:
-        "Repository publication in progress. I will use this destination for the source when it becomes publicly available.",
+      isPublic: true,
+      buttonLabel: "View VECTORA repository",
     },
     caseStudy: {
-      subtitle: "Public-health analytics, geographic indicators and conditional forecasting",
+      subtitle: "Full-Stack Healthcare Web Application",
       opening:
-        "I developed VECTORA to make public-health indicators more transparent across UK local areas while keeping international comparisons in their proper context. I have implemented and locally tested its backend, frontend, data integrations and statistical evaluation workflows. Public repository publication and external deployment verification are separate steps.",
+        "VECTORA is a full-stack healthcare web application. A React and TypeScript single-page application talks to a Python and FastAPI backend backed by PostgreSQL, presenting UK public-health indicators with their sources, coverage and limitations made explicit. Its analytical functions are features of the application, bounded by rules the API enforces.",
       problem:
-        "Population-health indicators come from different publishers with different geography registers, time periods, reporting definitions and availability. A single chart can mislead if local English indicators are presented as UK-wide or national international measures are mixed with local-authority rates. I wanted an application that makes these differences visible in the data model, API and interface.",
-      architectureHeading: "Implemented system",
+        "Public-health indicators come from different publishers with different geographies, time periods and definitions. A single chart can mislead when English local-authority indicators are presented as UK-wide figures, or when national international measures are mixed with local rates. The software problem was to build an application whose data model, API and interface make those differences impossible to hide.",
+      scope: [
+        "API-backed exploration of 13 OHID indicators across 153 current English upper-tier local authorities, with ONS population context",
+        "Source-aware coverage for Wales and Scotland, with Northern Ireland recorded as a register-coverage gap",
+        "Geographic comparison views that keep nation, geography and publisher visible for every series",
+        "Immutable raw snapshots, content hashes, quarantined invalid rows and per-run data-quality findings",
+        "Exploratory analytical functions behind a comparability gate, and one-year-ahead forecast evaluations with a pre-declared promotion rule",
+        "CSV exports, security headers, rate limiting and WCAG 2.2 AA checks on every route",
+      ],
+      architectureHeading: "Architecture",
       architecture:
-        "I use FastAPI, SQLAlchemy, Alembic, PostgreSQL, Pandas, NumPy and scikit-learn in the backend, with a React 19, TypeScript and Vite frontend. The local engineering report documents an ingestion and analytics workflow covering 13 OHID indicators for 153 current English upper-tier local authorities, ONS geography and population context, selected Public Health Scotland indicators, Welsh population context and World Bank national indicators. Source versioning, raw-input hashes, quarantined rows, missingness statistics and per-run status are retained. Geographic comparison rules prevent the API from presenting England-only series as nationwide findings and reject mixing World Bank national series with UK local-area measures.",
+        "The backend is Python with FastAPI, SQLAlchemy, Alembic migrations and PostgreSQL, publishing an OpenAPI 3.1 schema with a stable error envelope and request identifiers. The frontend is a React 19 single-page application written in TypeScript, with its API types generated from the OpenAPI schema in CI. Ingestion and analytics workflows cover OHID, ONS, Public Health Scotland, StatsWales and World Bank sources. Every series carries its source version, raw-input hash and run status, and the API rejects invalid national-to-local combinations.",
+      contribution:
+        "I developed VECTORA locally as a full-stack application, implementing the backend services, the data integrations, the API contracts and the React interface, and documenting the engineering evidence. Development was completed and verified locally and in GitHub Actions before the repository was published. No public deployment is claimed.",
       decisions: [
         {
           lead: "Keep geographic scope explicit.",
-          text: "I label the nation, geography and publisher for each series. I do not describe England-only indicator coverage as coverage of all four nations.",
+          text: "Every series is labelled with its nation, geography and publisher, and England-only coverage is never described as coverage of all four nations.",
         },
         {
           lead: "Preserve data-quality failures.",
-          text: "The local source runs record partial status when records are quarantined. I keep rejected-row counts and source hashes rather than dropping inconvenient inputs silently.",
+          text: "Source runs record partial status when records are quarantined, and rejected-row counts and source hashes are kept rather than dropped.",
         },
         {
           lead: "Separate international context.",
-          text: "I place World Bank national indicators behind a separate API boundary and reject invalid national-to-local combinations.",
+          text: "World Bank national indicators sit behind a separate API boundary, and invalid national-to-local combinations are rejected.",
         },
         {
           lead: "Gate forecasting.",
-          text: "I require at least 12 contiguous annual observations and a consistent definition version before evaluating a one-year-ahead forecast. I compare a drift candidate with a naive baseline using rolling-origin backtests and promote it only when the predefined error criteria are met.",
+          text: "A forecast is evaluated only with at least 12 contiguous annual observations and a consistent definition version, and published only when it beats a naive baseline on a chronological backtest.",
         },
       ],
-      verificationHeading: "Local verification and results",
+      verificationHeading: "Testing and documented evidence",
       verification: [
-        "The engineering report documents **106 passing backend tests**, **58 passing frontend unit tests** and **117 passing Playwright tests** against a locally served production build. It records clean linting, type checking and a frontend build, with **93% backend line coverage** in the measured source package. Live-source integration work produced approximately **173,000 observations** across reported inputs, with two ingestion runs marked partial because rejected records were recorded instead of silently accepted.",
-        "For the forecasting study, the local database contained **7,014 evaluated series**: **1,128 promoted**, **4,275 rejected** and **1,611 ineligible**. These results document a conditional evaluation process, not a claim of universally successful forecasting. All counts are attributed to the provided local engineering report and have not been independently rerun in this portfolio work.",
+        "The repository documents **106 passing backend tests** with **93% line coverage** of the application package, **58 passing frontend unit tests** and **117 passing Playwright tests**, including axe WCAG 2.2 checks on every route at desktop and mobile widths, with the same Playwright suite passing against the deployed build. Its GitHub Actions workflow (backend, frontend, deployed end-to-end and secret scan) passed on commit `ccd45d0`.",
+        "These are the repository's recorded results, verified in GitHub Actions. I have not re-run them as part of this portfolio work.",
       ],
-      limitationsHeading: "Coverage and limitations",
+      limitationsHeading: "Coverage and implementation limits",
       limitationsParagraphs: [],
       coverageItems: [
         {
           label: "England",
-          text: "The report covers 13 OHID indicators across 153 current upper-tier local authorities, with relevant source flags and uncertainty information.",
+          text: "13 OHID indicators across 153 current upper-tier local authorities, with source flags and uncertainty information preserved.",
         },
         {
           label: "Scotland",
-          text: "The report includes selected council-area population, alcohol-related hospital-stay and cancer-mortality series, not a complete equivalent of the English indicator catalogue.",
+          text: "Selected council-area population, alcohol-related hospital-stay and cancer-mortality series, not a complete equivalent of the English indicator catalogue.",
         },
         {
           label: "Wales",
-          text: "The report documents population context and geography, not verified Welsh health-outcome series.",
+          text: "Population context and geography, not verified Welsh health-outcome series.",
         },
         {
           label: "Northern Ireland",
-          text: "Geography-register coverage exists, but no integrated Northern Ireland health series was verified.",
+          text: "Register coverage only. No verified programmatic source was found, so the gap is recorded rather than filled.",
         },
         {
-          label: "Forecasting",
-          text: "Promoted forecasts are statistical extrapolations without validated prediction intervals, not official projections. Many series were rejected or ineligible under the documented gate.",
+          label: "Analytical features",
+          text: "Rankings, trends and associations are exploratory. Forecasts are statistical extrapolations published only under the documented gate. VECTORA is not clinical advice and makes no causal claims.",
         },
         {
           label: "Release assurance",
-          text: "The reported CI workflow was authored and rehearsed locally but had not run on GitHub at the time of the report. Docker image and Compose execution were not verified in that environment. Public repository publication is not yet independently confirmed.",
+          text: "The GitHub Actions workflow passed on commit ccd45d0. The container image is defined but has not been built, and the application is for research and portfolio use only.",
         },
       ],
       visual: { asset: "vectoraBanner" },

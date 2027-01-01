@@ -2,20 +2,22 @@ import { expect, test } from "@playwright/test";
 
 const routes = [
   { path: "/", h1: "IMIWAK JUMBO" },
-  { path: "/about/", h1: "Software engineered to be trusted" },
+  { path: "/about/", h1: "Software Engineer | Full-Stack Developer | HealthTech Engineer" },
   { path: "/principles/", h1: "What I look for in a system" },
   { path: "/skills/", h1: "Technical expertise" },
-  { path: "/skills/engineering-apis/", h1: "Engineering and APIs" },
-  { path: "/skills/frontend-interaction/", h1: "Frontend and interaction" },
-  { path: "/skills/data-analytics/", h1: "Data engineering and analytics" },
-  { path: "/skills/healthcare-systems/", h1: "Healthcare systems and interoperability" },
-  { path: "/skills/security-delivery/", h1: "Security, reliability and delivery" },
-  { path: "/skills/ai-evaluation/", h1: "AI and machine learning evaluation" },
+  { path: "/skills/software-engineering-architecture/", h1: "Software Engineering & Architecture" },
+  { path: "/skills/frontend-interaction/", h1: "Full-Stack Frontend Development" },
+  { path: "/skills/engineering-apis/", h1: "Backend Engineering & APIs" },
+  { path: "/skills/databases-integration/", h1: "Databases & Application Integration" },
+  { path: "/skills/healthcare-systems/", h1: "Healthcare Technology & Interoperability" },
+  { path: "/skills/security-delivery/", h1: "Software Quality, Security & Deployment" },
+  { path: "/skills/ai-evaluation/", h1: "AI Evaluation Tooling" },
+  { path: "/skills/data-analytics/", h1: "This expertise page has moved" },
   { path: "/experience/", h1: "Professional experience" },
-  { path: "/projects/", h1: "Selected engineering projects" },
-  { path: "/projects/medlattice/", h1: "MedLattice" },
+  { path: "/projects/", h1: "Selected Software Engineering Projects" },
+  { path: "/projects/medlattice/", h1: "MedLattice™" },
   { path: "/projects/medcode-assurance-lab/", h1: "MedCode Assurance Lab" },
-  { path: "/projects/vectora/", h1: "VECTORA" },
+  { path: "/projects/vectora/", h1: "VECTORA™" },
   { path: "/education/", h1: "Education" },
   { path: "/publications/", h1: "Publications" },
   { path: "/contact/", h1: "Contact" },
@@ -38,16 +40,19 @@ test.describe("static routes render on direct load", () => {
   });
 });
 
-test.describe("browser titles follow the copy master", () => {
+test.describe("browser titles follow the canonical identity", () => {
   test("home title is exact", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveTitle("Imiwak Jumbo | Software & AI Engineer");
+    await expect(page).toHaveTitle(
+      "Imiwak Jumbo | Software Engineer | Full-Stack Developer | HealthTech Engineer"
+    );
   });
 
   for (const [path, title] of [
     ["/about/", "About | Imiwak Jumbo"],
     ["/skills/", "Technical expertise | Imiwak Jumbo"],
-    ["/projects/", "Engineering projects | Imiwak Jumbo"],
+    ["/projects/", "Software engineering projects | Imiwak Jumbo"],
+    ["/skills/security-delivery/", "Software Quality, Security & Deployment | Imiwak Jumbo"],
     ["/education/", "Education | Imiwak Jumbo"],
     ["/experience/", "Experience | Imiwak Jumbo"],
     ["/publications/", "Publications | Imiwak Jumbo"],
@@ -124,18 +129,18 @@ test.describe("homepage hero", () => {
     ).toBeVisible();
     const roleBadges = page.locator(".role-badge");
     await expect(roleBadges).toHaveCount(3);
-    await expect(roleBadges.nth(0)).toHaveText("SOFTWARE & AI ENGINEER");
+    await expect(roleBadges.nth(0)).toHaveText("SOFTWARE ENGINEER");
     await expect(roleBadges.nth(1)).toHaveText("FULL-STACK DEVELOPER");
-    await expect(roleBadges.nth(2)).toHaveText("DATA ANALYTICS");
+    await expect(roleBadges.nth(2)).toHaveText("HEALTHTECH ENGINEER");
     await expect(
       page.getByRole("list", { name: "Professional roles" })
     ).toBeVisible();
     await expect(
       page.getByText(
-        "I design and build reliable APIs, data platforms and evaluation systems, with deep experience in healthcare."
+        "I design, build and test full-stack software applications for healthcare technology, combining modern frontend development, backend engineering, secure APIs, database integration and reliable system architecture."
       )
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Explore Projects" })).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "Explore Software Projects" })).toHaveAttribute(
       "href",
       "/projects/"
     );
@@ -156,17 +161,17 @@ test.describe("homepage hero", () => {
 
     const expected: [string, string][] = [
       ["Python", "/skills/engineering-apis/#python"],
-      ["TypeScript", "/skills/engineering-apis/#typescript"],
-      ["JavaScript", "/skills/engineering-apis/#javascript"],
+      ["TypeScript", "/skills/frontend-interaction/#typescript"],
+      ["JavaScript", "/skills/frontend-interaction/#javascript"],
       ["FastAPI", "/skills/engineering-apis/#fastapi"],
       ["React", "/skills/frontend-interaction/#react"],
       ["Next.js", "/skills/frontend-interaction/#next-js"],
-      ["PostgreSQL", "/skills/data-analytics/#postgresql"],
-      ["SQL", "/skills/engineering-apis/#sql"],
-      ["Pandas", "/skills/data-analytics/#pandas"],
-      ["NumPy", "/skills/data-analytics/#numpy"],
+      ["PostgreSQL", "/skills/databases-integration/#postgresql"],
+      ["SQL", "/skills/databases-integration/#sql"],
+      ["Pandas", "/skills/databases-integration/#pandas"],
+      ["NumPy", "/skills/databases-integration/#numpy"],
       ["PyTorch", "/skills/ai-evaluation/#pytorch"],
-      ["Docker", "/skills/security-delivery/#docker-compose-configuration"],
+      ["Docker", "/skills/security-delivery/#docker"],
     ];
 
     for (let index = 0; index < expected.length; index += 1) {
@@ -214,32 +219,75 @@ test.describe("homepage hero", () => {
     expect(loaded).toBe(true);
   });
 
-  test("homepage sections carry the copy-master headings", async ({ page }) => {
+  test("homepage sections carry the engineering-first headings", async ({ page }) => {
     await page.goto("/");
     for (const heading of [
       "Software engineered to be trusted",
-      "Engineering capabilities, explained",
-      "Software systems and the evidence behind them",
-      "Engineering work across the software lifecycle",
+      "Software engineering expertise",
+      "Selected software engineering projects",
+      "From healthcare systems intern to healthcare software lead",
       "Education",
-      "Let's discuss engineering work",
+      "Let's discuss software engineering",
     ]) {
       await expect(page.getByRole("heading", { name: heading }).first()).toBeVisible();
     }
   });
 
-  test("home About preview carries the exact owner copy", async ({ page }) => {
+  test("home About preview leads with hands-on software engineering", async ({ page }) => {
     await page.goto("/");
     await expect(
       page.getByText(
-        "I build backend systems, data pipelines and AI evaluation tools where correctness matters. Healthcare is where I put that discipline to work."
+        "I am a software engineer and full-stack developer building healthcare technology applications: frontend interfaces, backend services, secure APIs and PostgreSQL-backed persistence."
       )
     ).toBeVisible();
     await expect(
       page.getByText(
-        "I am a software engineer specializing in backend development, data systems and AI evaluation, with a strong focus on healthcare technology."
+        "Building reliable healthcare software through practical programming, full-stack engineering and a foundation in computer engineering and biomedical sciences."
       )
     ).toBeVisible();
+  });
+
+  test("homepage expertise preview shows the six primary categories only", async ({ page }) => {
+    await page.goto("/");
+    const section = page.locator('section[aria-labelledby="home-skills-heading"]');
+    const cards = section.locator("article");
+    await expect(cards).toHaveCount(6);
+    await expect(section.getByText("AI Evaluation Tooling")).toHaveCount(0);
+    for (const title of [
+      "Software Engineering & Architecture",
+      "Full-Stack Frontend Development",
+      "Backend Engineering & APIs",
+      "Databases & Application Integration",
+      "Healthcare Technology & Interoperability",
+      "Software Quality, Security & Deployment",
+    ]) {
+      await expect(cards.getByRole("heading", { name: title })).toBeVisible();
+    }
+  });
+
+  test("homepage experience preview shows CV bullets for the three most recent roles", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const section = page.locator('section[aria-labelledby="home-experience-heading"]');
+    await expect(
+      section.getByRole("heading", { name: "Founding Software Engineer & Healthcare Technology Lead" })
+    ).toBeVisible();
+    await expect(
+      section.getByText(
+        "Lead software engineering direction for healthcare-oriented applications, converting biomedical and healthcare workflow requirements into technical specifications, user stories, service interfaces and implementation priorities."
+      )
+    ).toBeVisible();
+    await expect(
+      section.getByText("Developed Python-based evaluation tooling for clinical AI systems")
+    ).toBeVisible();
+    await expect(
+      section.getByText(
+        "Developed Python and Node.js REST endpoints for healthcare application workflows"
+      )
+    ).toBeVisible();
+    // Earlier internships stay on the full experience page.
+    await expect(section.getByText("Medical Data and EHR Intern")).toHaveCount(0);
   });
 
   test("home project cards open the case study first", async ({ page }) => {
@@ -258,16 +306,31 @@ test.describe("homepage hero", () => {
 });
 
 test.describe("about page", () => {
-  test("biography and approach sections are exact", async ({ page }) => {
+  test("biography, engineering scope and approach sections are present", async ({ page }) => {
     await page.goto("/about/");
+    await expect(page.locator("h1")).toHaveText(
+      "Software Engineer | Full-Stack Developer | HealthTech Engineer"
+    );
     await expect(
       page.getByRole("heading", { name: "How I approach engineering" })
     ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What I engineer" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "How I got here" })).toBeVisible();
     await expect(
       page.getByText(
-        "I begin with the problem and the constraints before choosing a framework. I look for clear input contracts, explicit data-quality rules, reliable persistence, understandable APIs and tests that can distinguish valid behavior from a plausible but incorrect result."
+        "Software Engineer and Full-Stack Developer specialising in healthcare technology, with a multidisciplinary academic foundation in Computer Engineering, Bioinformatics and Microbiology."
       )
     ).toBeVisible();
+    await expect(
+      page.getByText("Backend services and REST APIs in Python, FastAPI and Node.js")
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        "I begin with the requirement and the constraints before choosing a framework."
+      )
+    ).toBeVisible();
+    // The biomedical foundation is context, never a clinical qualification.
+    expect(await page.getByText(/medical doctor|clinical licence/i).count()).toBe(0);
   });
 
   test("about page uses the office portrait", async ({ page }) => {
@@ -285,12 +348,12 @@ test.describe("about page", () => {
     await page.goto("/about/");
     await expect(page.getByRole("heading", { name: "What I look for in a system" })).toBeVisible();
     const expected: Record<string, string> = {
-      "Data quality first": "/principles/#data-quality-first",
-      "Interoperability with limits": "/principles/#interoperability-with-limits",
-      "Evidence over assertion": "/principles/#evidence-over-assertion",
-      "Security at the server": "/principles/#security-at-the-server",
-      Reproducibility: "/principles/#reproducibility",
-      "Honest AI evaluation": "/principles/#honest-ai-evaluation",
+      "Requirements become executable contracts": "/principles/#executable-requirements",
+      "Clear boundaries and maintainable architecture": "/principles/#clear-application-boundaries",
+      "Security enforced at the server": "/principles/#security-at-the-server",
+      "Testing and evidence before release": "/principles/#evidence-over-assertion",
+      "Bounded healthcare interoperability": "/principles/#interoperability-with-limits",
+      "Traceability and honest limits": "/principles/#traceability-and-honest-limits",
     };
     for (const [title, href] of Object.entries(expected)) {
       const card = page.locator("a", { hasText: title }).first();
@@ -312,12 +375,12 @@ test.describe("principles page", () => {
   test("six principles render with their four labelled aspects", async ({ page }) => {
     await page.goto("/principles/");
     for (const anchor of [
-      "data-quality-first",
-      "interoperability-with-limits",
-      "evidence-over-assertion",
+      "executable-requirements",
+      "clear-application-boundaries",
       "security-at-the-server",
-      "reproducibility",
-      "honest-ai-evaluation",
+      "evidence-over-assertion",
+      "interoperability-with-limits",
+      "traceability-and-honest-limits",
     ]) {
       expect(await page.locator(`#${anchor}`).count()).toBe(1);
     }
@@ -337,26 +400,37 @@ test.describe("principles page", () => {
 });
 
 test.describe("expertise pages", () => {
-  test("landing shows six categories with linked badges and read links", async ({ page }) => {
+  test("landing shows six primary categories then the supporting AI group", async ({ page }) => {
     await page.goto("/skills/");
     await expect(
-      page.getByRole("heading", { name: "Explore by engineering purpose" })
+      page.getByRole("heading", { name: "Explore by engineering discipline" })
     ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Supporting capability" })).toBeVisible();
     for (const title of [
-      "Engineering and APIs",
-      "Frontend and interaction",
-      "Data engineering and analytics",
-      "Healthcare systems and interoperability",
-      "Security, reliability and delivery",
-      "AI and machine learning evaluation",
+      "Software Engineering & Architecture",
+      "Full-Stack Frontend Development",
+      "Backend Engineering & APIs",
+      "Databases & Application Integration",
+      "Healthcare Technology & Interoperability",
+      "Software Quality, Security & Deployment",
+      "AI Evaluation Tooling",
     ]) {
       await expect(page.getByRole("heading", { name: title })).toBeVisible();
     }
+    // Primary categories appear before the supporting group.
+    const primaryIndex = await page
+      .getByRole("heading", { name: "Software Quality, Security & Deployment" })
+      .evaluate((node) => node.getBoundingClientRect().top + window.scrollY);
+    const supportingIndex = await page
+      .getByRole("heading", { name: "AI Evaluation Tooling" })
+      .evaluate((node) => node.getBoundingClientRect().top + window.scrollY);
+    expect(primaryIndex).toBeLessThan(supportingIndex);
     // Every category card links to its reading page.
     for (const id of [
-      "engineering-apis",
+      "software-engineering-architecture",
       "frontend-interaction",
-      "data-analytics",
+      "engineering-apis",
+      "databases-integration",
       "healthcare-systems",
       "security-delivery",
       "ai-evaluation",
@@ -370,9 +444,11 @@ test.describe("expertise pages", () => {
     }
     await expect(
       page.getByText(
-        "I label HL7 v2 and SMART on FHIR as developing competencies and Kubernetes as fundamentals. A skill listed in my CV is not automatically evidence that I deployed it in one of the public projects."
+        "I label HL7 v2 and SMART on FHIR as developing familiarity, and Kubernetes, AWS and Vercel as toolkit-level competencies."
       )
     ).toBeVisible();
+    // The retired analytics category is no longer a listed expertise.
+    expect(await page.getByText("Data engineering and analytics").count()).toBe(0);
   });
 
   test("landing skill badges open the exact subsections", async ({ page }) => {
@@ -380,19 +456,23 @@ test.describe("expertise pages", () => {
     await expect(
       page.locator('a[href="/skills/engineering-apis/#python"]')
     ).toHaveCount(1);
-    await expect(page.locator('a[href="/skills/data-analytics/#healthcare-analytics"]')).toHaveCount(
+    await expect(page.locator('a[href="/skills/healthcare-systems/#synthetic-fhir-r4-exports"]')).toHaveCount(
+      1
+    );
+    await expect(page.locator('a[href="/skills/databases-integration/#postgresql"]')).toHaveCount(
       1
     );
     await expect(page.locator('a[href="/skills/security-delivery/#playwright"]')).toHaveCount(1);
   });
 
   for (const category of [
-    { path: "/skills/engineering-apis/", skill: "FastAPI", anchor: "fastapi", count: 14 },
-    { path: "/skills/frontend-interaction/", skill: "Next.js", anchor: "next-js", count: 8 },
-    { path: "/skills/data-analytics/", skill: "Healthcare Analytics", anchor: "healthcare-analytics", count: 11 },
-    { path: "/skills/healthcare-systems/", skill: "HL7 v2", anchor: "hl7-v2", count: 6 },
+    { path: "/skills/software-engineering-architecture/", skill: "REST API contracts", anchor: "rest-api-contracts", count: 11 },
+    { path: "/skills/frontend-interaction/", skill: "Next.js", anchor: "next-js", count: 12 },
+    { path: "/skills/engineering-apis/", skill: "FastAPI", anchor: "fastapi", count: 10 },
+    { path: "/skills/databases-integration/", skill: "PostgreSQL", anchor: "postgresql", count: 13 },
+    { path: "/skills/healthcare-systems/", skill: "HL7 v2", anchor: "hl7-v2", count: 7 },
     { path: "/skills/security-delivery/", skill: "Playwright", anchor: "playwright", count: 16 },
-    { path: "/skills/ai-evaluation/", skill: "PyTorch", anchor: "pytorch", count: 9 },
+    { path: "/skills/ai-evaluation/", skill: "PyTorch", anchor: "pytorch", count: 4 },
   ]) {
     test(`category page ${category.path}`, async ({ page }) => {
       await page.goto(category.path);
@@ -406,7 +486,7 @@ test.describe("expertise pages", () => {
       const sections = page.locator("section[id]");
       await expect(sections).toHaveCount(category.count);
       await expect(page.locator(`#${category.anchor}`)).toBeVisible();
-      // Subsection content follows the three-paragraph structure.
+      // Subsection content pairs a capability with its evidence.
       const subsection = page.locator(`#${category.anchor}`);
       await expect(subsection.getByRole("heading", { name: category.skill, exact: true })).toBeVisible();
       await expect(subsection.getByText("Related work:").first()).toBeVisible();
@@ -418,12 +498,12 @@ test.describe("expertise pages", () => {
   }
 
   test("sticky header does not cover a targeted skill subsection", async ({ page }) => {
-    await page.goto("/skills/engineering-apis/#api-design");
+    await page.goto("/skills/engineering-apis/#rest");
     // The hash jump and the font-load corrector animate smoothly; wait for
     // the targeted subsection to settle below the sticky header.
     await page.waitForFunction(
       () => {
-        const el = document.getElementById("api-design");
+        const el = document.getElementById("rest");
         if (!el) {
           return false;
         }
@@ -433,7 +513,7 @@ test.describe("expertise pages", () => {
       undefined,
       { timeout: 5000 }
     );
-    const section = page.locator("#api-design");
+    const section = page.locator("#rest");
     const margin = await section.evaluate((node) =>
       Number(window.getComputedStyle(node).scrollMarginTop.replace("px", ""))
     );
@@ -444,33 +524,33 @@ test.describe("expertise pages", () => {
 test.describe("expertise cards navigate on full-card interaction", () => {
   test("clicking the card surface opens the category reading page", async ({ page }) => {
     await page.goto("/skills/");
-    const card = page.locator("article", { hasText: "Frontend and interaction" }).first();
+    const card = page.locator("article", { hasText: "Full-Stack Frontend Development" }).first();
     // Click a noninteractive part of the card (the descriptive intro).
     const summary = card.getByText(
-      "I build clear interfaces for navigating data, reviewing records and understanding application status.",
+      "I build accessible, responsive React and Next.js interfaces with typed API integration, clear loading and error states, and components that reflect real healthcare workflows.",
       { exact: true }
     );
     await summary.scrollIntoViewIfNeeded();
     const box = await summary.boundingBox();
     expect(box).not.toBeNull();
     await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
-    await expect(page.locator("h1")).toHaveText("Frontend and interaction");
+    await expect(page.locator("h1")).toHaveText("Full-Stack Frontend Development");
   });
 
   test("clicking the card heading opens the category reading page", async ({ page }) => {
     await page.goto("/skills/");
-    const card = page.locator("article", { hasText: "Data engineering and analytics" }).first();
-    const heading = card.getByRole("heading", { name: "Data engineering and analytics" });
+    const card = page.locator("article", { hasText: "Databases & Application Integration" }).first();
+    const heading = card.getByRole("heading", { name: "Databases & Application Integration" });
     await heading.scrollIntoViewIfNeeded();
     const headingBox = await heading.boundingBox();
     expect(headingBox).not.toBeNull();
     await page.mouse.click(headingBox!.x + 10, headingBox!.y + 10);
-    await expect(page.locator("h1")).toHaveText("Data engineering and analytics");
+    await expect(page.locator("h1")).toHaveText("Databases & Application Integration");
   });
 
   test("a skill badge click takes precedence over the card navigation", async ({ page }) => {
     await page.goto("/skills/");
-    const card = page.locator("article", { hasText: "Engineering and APIs" }).first();
+    const card = page.locator("article", { hasText: "Backend Engineering & APIs" }).first();
     await card.getByRole("link", { name: "Pydantic", exact: true }).click();
     await expect(page).toHaveURL(/\/skills\/engineering-apis\/#pydantic$/);
     await expect(page.locator("#pydantic")).toBeVisible();
@@ -480,27 +560,27 @@ test.describe("expertise cards navigate on full-card interaction", () => {
     await page.goto("/skills/");
     const read = page
       .locator("article")
-      .filter({ hasText: "AI and machine learning evaluation" })
+      .filter({ hasText: "AI Evaluation Tooling" })
       .first()
-      .getByRole("link", { name: "Read AI and machine learning evaluation" });
+      .getByRole("link", { name: "Read about AI evaluation tooling" });
     await read.focus();
     await page.keyboard.press("Enter");
-    await expect(page.locator("h1")).toHaveText("AI and machine learning evaluation");
+    await expect(page.locator("h1")).toHaveText("AI Evaluation Tooling");
   });
 
   test("cards never nest anchors and the stretched surface is a real link", async ({ page }) => {
     await page.goto("/skills/");
     const cards = page.locator("main article");
     const count = await cards.count();
-    expect(count).toBe(6);
+    expect(count).toBe(7);
     for (const card of await cards.all()) {
       expect(await card.locator("a a").count()).toBe(0);
     }
     const read = page
       .locator("article")
-      .filter({ hasText: "Healthcare systems and interoperability" })
+      .filter({ hasText: "Healthcare Technology & Interoperability" })
       .first()
-      .getByRole("link", { name: "Read healthcare systems and interoperability" });
+      .getByRole("link", { name: "Read about healthcare technology and interoperability" });
     const overlay = await read.evaluate((node) => {
       const after = window.getComputedStyle(node, "::after");
       return { content: after.content, position: after.position, inset: after.inset };
@@ -515,12 +595,14 @@ test.describe("project cards navigate on full-card interaction", () => {
   test("clicking the card surface opens the case study", async ({ page }) => {
     await page.goto("/projects/");
     const card = page.locator("article", { hasText: "VECTORA" }).first();
-    const body = card.getByText("The source repository is being prepared for public access.");
+    const body = card.getByText(
+      "A full-stack web application, built with Python, FastAPI, PostgreSQL and React with TypeScript, that lets users explore UK public-health indicators through API-backed browsing, geographic comparison views and carefully gated analytical features."
+    );
     await body.scrollIntoViewIfNeeded();
     const box = await body.boundingBox();
     expect(box).not.toBeNull();
     await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
-    await expect(page.locator("h1")).toHaveText("VECTORA");
+    await expect(page.locator("h1")).toHaveText("VECTORA™");
   });
 
   test("clicking the card heading opens the case study", async ({ page }) => {
@@ -531,7 +613,7 @@ test.describe("project cards navigate on full-card interaction", () => {
     const headingBox = await heading.boundingBox();
     expect(headingBox).not.toBeNull();
     await page.mouse.click(headingBox!.x + 12, headingBox!.y + 12);
-    await expect(page.locator("h1")).toHaveText("MedLattice");
+    await expect(page.locator("h1")).toHaveText("MedLattice™");
   });
 
   test("clicking the Read case study button opens the case study", async ({ page }) => {
@@ -547,7 +629,7 @@ test.describe("project cards navigate on full-card interaction", () => {
     const read = page.getByRole("link", { name: "Read VECTORA case study", exact: true });
     await read.focus();
     await page.keyboard.press("Enter");
-    await expect(page.locator("h1")).toHaveText("VECTORA");
+    await expect(page.locator("h1")).toHaveText("VECTORA™");
   });
 
   test("cards never nest anchors", async ({ page }) => {
@@ -562,7 +644,7 @@ test.describe("experience page", () => {
   test("all six CV roles are present with exact titles", async ({ page }) => {
     await page.goto("/experience/");
     for (const role of [
-      "Founding Healthcare Software Engineer & Healthcare Technology Lead",
+      "Founding Software Engineer & Healthcare Technology Lead",
       "Healthcare AI Evaluation & Clinical Benchmark Development Specialist",
       "Clinical Software & Data Systems Developer",
       "Junior Backend Developer, Healthcare Data Systems",
@@ -573,18 +655,31 @@ test.describe("experience page", () => {
     }
   });
 
-  test("dates use the copy-master range format", async ({ page }) => {
+  test("dates use the CV range format", async ({ page }) => {
     await page.goto("/experience/");
     await expect(page.getByText("Oct 2026 to Present").first()).toBeVisible();
     await expect(page.getByText("Jan 2026 to Oct 2026").first()).toBeVisible();
     await expect(page.getByText("Sep 2021 to Dec 2021").first()).toBeVisible();
   });
 
-  test("roles carry related reading links", async ({ page }) => {
+  test("roles carry CV bullets and related reading links", async ({ page }) => {
     await page.goto("/experience/");
     await expect(
-      page.getByRole("link", { name: "AI and machine learning evaluation" })
+      page.getByText(
+        "Design Python/FastAPI endpoints, PostgreSQL-backed application structures, validation layers and TypeScript-compatible API contracts to connect healthcare features across frontend and backend components."
+      )
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        "Containerised selected application services using Docker, documented integration-test cases and evaluated deployment considerations; Kubernetes work remained exploratory."
+      )
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "AI Evaluation Tooling" })
     ).toHaveAttribute("href", "/skills/ai-evaluation/");
+    await expect(
+      page.getByRole("link", { name: "Software Engineering & Architecture" }).first()
+    ).toHaveAttribute("href", "/skills/software-engineering-architecture/");
   });
 
   test("Atlanai AI employer links to the company site safely", async ({ page }) => {
@@ -597,7 +692,7 @@ test.describe("experience page", () => {
 });
 
 test.describe("projects listing", () => {
-  test("cards carry the copy-master bodies, statuses and actions", async ({ page }) => {
+  test("cards carry the CV project titles, statuses and actions", async ({ page }) => {
     await page.goto("/projects/");
     for (const cta of [
       "Read MedLattice case study",
@@ -612,28 +707,41 @@ test.describe("projects listing", () => {
       page.getByText("Public source | Synthetic demonstration")
     ).toBeVisible();
     await expect(page.getByText("Public source | Restricted execution")).toBeVisible();
-    await expect(
-      page.getByText("Locally implemented and tested | Repository publication in progress")
-    ).toBeVisible();
+    await expect(page.getByText("Public source | CI verified")).toBeVisible();
+    for (const descriptor of [
+      "Full-Stack Healthcare Integration & Interoperability Platform",
+      "Healthcare Software Testing & AI Code Assurance",
+      "Full-Stack Healthcare Web Application",
+    ]) {
+      await expect(page.getByText(descriptor).first()).toBeVisible();
+    }
   });
 });
 
 test.describe("project case studies", () => {
-  test("medlattice case study shows its evidence and repository button at the end", async ({
+  test("medlattice case study shows its scope, contribution, evidence and repository button", async ({
     page,
   }) => {
     await page.goto("/projects/medlattice/");
-    await expect(page.getByRole("heading", { level: 1, name: "MedLattice" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "MedLattice™" })).toBeVisible();
+    for (const heading of [
+      "The problem",
+      "Functional scope",
+      "Architecture",
+      "My contribution",
+      "Engineering decisions",
+      "Testing and documented evidence",
+      "Release and implementation limits",
+      "Source repository",
+    ]) {
+      await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+    }
     await expect(
-      page.getByRole("heading", { name: "Architecture and data flow" })
-    ).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Engineering decisions" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Verification and results" })).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Limitations and correct interpretation" })
+      page.getByText("I directed AI-assisted development of MedLattice", { exact: false })
     ).toBeVisible();
     await expect(page.getByText("129 passing pytest tests")).toBeVisible();
     await expect(page.getByText("fa2fc01174b4")).toBeVisible();
+    await expect(page.getByText("previously documented test results", { exact: false })).toBeVisible();
     const button = page.getByRole("link", { name: "View MedLattice repository" });
     await expect(button).toHaveAttribute(
       "href",
@@ -651,45 +759,43 @@ test.describe("project case studies", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "MedCode Assurance Lab" })
     ).toBeVisible();
-    await expect(
-      page.getByRole("heading", { name: "Architecture and controlled execution" })
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "My contribution" })).toBeVisible();
     await expect(page.getByText("12 validated healthcare coding tasks")).toBeVisible();
     await expect(page.getByText("52 passing backend tests and 41 skips")).toBeVisible();
-    await expect(page.getByText("52 recorded sanitized replay demonstrations").first()).toBeVisible();
+    await expect(page.getByText("52 sanitised recorded replays").first()).toBeVisible();
+    await expect(page.getByText("no independent external security review", { exact: false })).toBeVisible();
     await expect(page.getByRole("link", { name: "View MedCode repository" })).toHaveAttribute(
       "href",
       "https://github.com/imiwakjumbo/medcode-assurance-lab"
     );
   });
 
-  test("vectora case study shows the address as text, not a link", async ({ page }) => {
+  test("vectora case study links its public repository and keeps its limits", async ({ page }) => {
     await page.goto("/projects/vectora/");
-    await expect(page.getByRole("heading", { level: 1, name: "VECTORA" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "VECTORA™" })).toBeVisible();
+    await expect(page.getByText("Public source | CI verified")).toBeVisible();
+    const button = page.getByRole("link", { name: "View VECTORA repository" });
+    await expect(button).toHaveAttribute(
+      "href",
+      "https://github.com/imiwakjumbo/vectora-health-analytics"
+    );
+    await expect(button).toHaveAttribute("target", "_blank");
+    await expect(button).toHaveAttribute("rel", "noopener noreferrer");
+    // The application is presented as full-stack software with gated features.
     await expect(
-      page.getByText("Locally implemented and tested | Repository publication in progress")
+      page.getByText("I developed VECTORA locally as a full-stack application", { exact: false })
     ).toBeVisible();
-    await expect(page.getByText("Intended GitHub repository")).toBeVisible();
-    await expect(
-      page.getByText("https://github.com/imiwakjumbo/vectora-health-analytics")
-    ).toBeVisible();
-    await expect(
-      page.getByText(
-        "Repository publication in progress. I will use this destination for the source when it becomes publicly available."
-      )
-    ).toBeVisible();
-    // The address must not be an anchor while it returns 404.
-    expect(
-      await page
-        .getByRole("link", { name: "https://github.com/imiwakjumbo/vectora-health-analytics" })
-        .count()
-    ).toBe(0);
-    // The local evidence is present.
     await expect(page.getByText("106 passing backend tests")).toBeVisible();
     await expect(page.getByText("117 passing Playwright tests")).toBeVisible();
-    await expect(page.getByText("7,014 evaluated series")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Coverage and limitations" })).toBeVisible();
+    await expect(page.getByText("ccd45d0").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Coverage and implementation limits" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Release assurance" })).toBeVisible();
+    await expect(
+      page.getByText("The container image is defined but has not been built", { exact: false })
+    ).toBeVisible();
+    await expect(page.getByText("not clinical advice", { exact: false })).toBeVisible();
+    // Retired publication-in-progress wording is gone.
+    expect(await page.getByText(/publication in progress|Intended GitHub repository/i).count()).toBe(0);
   });
 
   test("case studies link back to all projects", async ({ page }) => {
@@ -711,8 +817,11 @@ test.describe("education page", () => {
     await page.goto("/education/");
     await expect(
       page.getByText(
-        "I bring together computer engineering, bioinformatics and microbiology. This progression supports my work with software systems, data processing and healthcare-specific requirements."
+        "My M.Sc. in Computer Engineering underpins the software engineering work I do: architecture, services, testing and application integration."
       )
+    ).toBeVisible();
+    await expect(
+      page.getByText("They are not clinical qualifications", { exact: false })
     ).toBeVisible();
     for (const entry of [
       "M.Sc. in Computer Engineering",
@@ -730,23 +839,68 @@ test.describe("education page", () => {
   });
 });
 
-test.describe("publications honesty", () => {
-  test("publications page keeps an honest Coming soon state", async ({ page }) => {
+test.describe("publications placeholder", () => {
+  test("publications page is a neutral placeholder with no topic or identifier", async ({ page }) => {
     await page.goto("/publications/");
-    await expect(page.getByRole("heading", { name: "Coming soon" })).toBeVisible();
-    await expect(page.getByText("Publication details not yet supplied")).toBeVisible();
-    await expect(page.getByText("[ORCID ID]")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Publications" })).toBeVisible();
     await expect(
-      page.getByText("I will link my ORCID record here once I provide the identifier.")
+      page.getByText(
+        "Publications will be added here when a completed work is available for public release."
+      )
     ).toBeVisible();
-    // The ORCID placeholder is nonclickable text.
-    expect(await page.getByRole("link", { name: /\[ORCID ID\]/ }).count()).toBe(0);
-    expect(await page.getByRole("link", { name: "Publication link" }).count()).toBe(0);
+    await expect(page.getByText("No publication is currently listed.")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "View selected software projects" })
+    ).toHaveAttribute("href", "/projects/");
+    await expect(page.getByRole("link", { name: "Back to Home" })).toHaveAttribute("href", "/");
+    // No identifier placeholder, no pending badge, no publication cards.
+    const mainText = (await page.locator("main").innerText()).toLowerCase();
+    expect(mainText).not.toContain("orcid");
+    expect(mainText).not.toContain("coming soon");
+    expect(mainText).not.toContain("doi");
+    expect(await page.locator("main article").count()).toBe(0);
+  });
+
+  test("publications stays out of the primary navigation and the homepage", async ({ page }) => {
+    await page.goto("/");
+    const header = page.locator("header");
+    await expect(header.getByRole("link", { name: "Publications" })).toHaveCount(0);
+    const main = page.locator("main");
+    expect(await main.locator('a[href^="/publications/"]').count()).toBe(0);
+    // The footer keeps a subtle link so the future route exists.
+    await expect(
+      page.locator("footer").getByRole("link", { name: "Publications" })
+    ).toHaveAttribute("href", "/publications/");
+  });
+
+  test("archived analytics expertise URL resolves to a noindex compatibility page", async ({
+    page,
+  }) => {
+    const response = await page.goto("/skills/data-analytics/");
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("h1")).toHaveText("This expertise page has moved");
+    await expect(
+      page.locator('meta[name="robots"]').first()
+    ).toHaveAttribute("content", /noindex/);
+    await expect(
+      page.getByRole("link", { name: "Databases & Application Integration" })
+    ).toHaveAttribute("href", "/skills/databases-integration/");
+    // It is not presented as an analytics speciality.
+    const mainText = await page.locator("main").innerText();
+    expect(mainText).not.toContain("Data engineering and analytics");
+    expect(mainText).not.toContain("Biostatistics");
+  });
+
+  test("legacy analytics anchors redirect to their engineering destinations", async ({ page }) => {
+    await page.goto("/skills/data-analytics/#postgresql");
+    await expect(page).toHaveURL(/\/skills\/databases-integration\/#postgresql$/);
+    await page.goto("/skills/data-analytics/#healthcare-analytics");
+    await expect(page).toHaveURL(/\/skills\/healthcare-systems\/?$/);
   });
 });
 
 test.describe("contact page", () => {
-  test("contact page exposes the copy-master channels", async ({ page }) => {
+  test("contact page exposes the contact channels", async ({ page }) => {
     await page.goto("/contact/");
     const main = page.locator("main");
     const email = main.locator('a[href="mailto:imiwakjumbo.tech@gmail.com"]').first();
@@ -775,16 +929,16 @@ test.describe("contact page", () => {
 });
 
 test.describe("footer", () => {
-  test("footer carries the copy-master text and links", async ({ page }) => {
+  test("footer carries the software-engineering text and links", async ({ page }) => {
     await page.goto("/");
     const footer = page.locator("footer");
     await expect(
       footer.getByText(
-        "I build software, data systems and AI evaluation workflows with particular experience in healthcare technology. Explore my projects or reach out to discuss engineering work."
+        "I am a software engineer and full-stack developer building healthcare technology applications. Explore my software projects or get in touch to discuss engineering work."
       )
     ).toBeVisible();
     await expect(
-      footer.getByText("Colchester, United Kingdom · Engineering Portfolio")
+      footer.getByText("Colchester, United Kingdom · Software Engineering Portfolio")
     ).toBeVisible();
     await expect(
       footer.getByText("© 2026 Imiwak Jumbo. Built with Next.js, TypeScript and Tailwind CSS.")

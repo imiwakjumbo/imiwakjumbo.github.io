@@ -9,39 +9,45 @@ export type ExperienceRole = {
   start: string;
   end: string;
   sortKey: string;
-  /** First-person role description, transcribed verbatim from the copy master. */
-  summary: string;
+  /** Action-oriented responsibility bullets, verbatim from the final CV. */
+  bullets: string[];
   /** Related reading links rendered after the role. */
   related: SkillLink[];
 };
 
-/** Experience page copy, transcribed verbatim from the copy master. */
+/** Experience page copy. */
 export const experiencePage = {
   h1: "Professional experience",
   introduction:
-    "I have worked across clinical records, healthcare data preparation, backend development and AI evaluation. The roles below follow the chronology and titles in my CV. I distinguish responsibilities carried out in employment from independently documented portfolio projects.",
+    "I have built healthcare software as a backend developer, a clinical systems developer, an evaluation specialist and now a founding software engineer leading healthcare technology work. The roles below follow the titles and dates in my CV. Each description covers responsibilities carried out in employment; my portfolio projects are documented separately.",
   backLabel: "Back to Home",
 } as const;
 
 /**
- * Six CV-sourced roles. Employer names, role titles and dates must not be
- * edited without owner approval; the verify-content script asserts the exact
- * strings below are present.
+ * Six CV-sourced roles. Employer names, role titles, dates and bullets are
+ * taken verbatim from the final CV; the verify-content script asserts the
+ * exact titles and dates below are present.
  */
 export const experience: ExperienceRole[] = [
   {
-    role: "Founding Healthcare Software Engineer & Healthcare Technology Lead",
+    role: "Founding Software Engineer & Healthcare Technology Lead",
     employer: "Atlanai AI",
     employerUrl: "https://atlanai.net",
     context: "Collaboration",
     start: "Oct 2026",
     end: "Present",
     sortKey: "2026-10",
-    summary:
-      "I lead healthcare-focused software engineering within Atlanai AI, translating clinical, biomedical and health informatics requirements into application specifications and implementation plans. I design backend services, REST API contracts, clinical data workflows and PostgreSQL structures using Python, FastAPI and TypeScript. I also establish criteria for data quality, secure handling, reliability and software evaluation in collaboration with broader platform development.",
+    bullets: [
+      "Lead software engineering direction for healthcare-oriented applications, converting biomedical and healthcare workflow requirements into technical specifications, user stories, service interfaces and implementation priorities.",
+      "Design Python/FastAPI endpoints, PostgreSQL-backed application structures, validation layers and TypeScript-compatible API contracts to connect healthcare features across frontend and backend components.",
+      "Collaborate with platform developers on healthcare application architecture, reviewing integration points, endpoint behaviour, maintainability and implementation trade-offs.",
+      "Define engineering acceptance criteria for authentication and access boundaries, interoperability, error handling, auditability and automated verification of software changes.",
+      "Review AI-assisted healthcare software implementations against functional specifications, code behaviour, regression checks and test evidence before recommending integration.",
+    ],
     related: [
-      { label: "Technical expertise", href: "/skills/" },
-      { label: "Projects", href: "/projects/" },
+      { label: "Software Engineering & Architecture", href: "/skills/software-engineering-architecture/" },
+      { label: "Backend Engineering & APIs", href: "/skills/engineering-apis/" },
+      { label: "Selected projects", href: "/projects/" },
     ],
   },
   {
@@ -51,9 +57,17 @@ export const experience: ExperienceRole[] = [
     start: "Jan 2026",
     end: "Oct 2026",
     sortKey: "2026-01",
-    summary:
-      "I designed and maintained clinical AI evaluation benchmarks covering medical reasoning, longitudinal records, multimodal information and tool-using model workflows. I developed Python evaluation pipelines using PyTorch, Hugging Face Transformers, Pandas and SQL, and I used structured rubrics, automated graders and failure analysis to investigate correctness, hallucinations and tool-use errors. I documented findings to support benchmark refinement and technical review.",
-    related: [{ label: "AI and machine learning evaluation", href: "/skills/ai-evaluation/" }],
+    bullets: [
+      "Developed Python-based evaluation tooling for clinical AI systems, integrating dataset loading, model execution, scoring routines and reproducible technical reports.",
+      "Designed executable benchmark cases for medical reasoning, longitudinal records, multimodal inputs and tool-using AI workflows, specifying inputs, expected behaviour and assessment logic.",
+      "Implemented scoring functions, automated graders and structured evaluation rubrics, supporting consistent comparison between model outputs and expert-reviewed criteria.",
+      "Investigated software and model failure modes, including incorrect outputs, malformed tool calls and inconsistent handling of healthcare information, and documented actionable defects for engineering review.",
+      "Collaborated with clinical reviewers and AI engineering teams to refine benchmark specifications, evaluation scripts, integration assumptions and technical documentation.",
+    ],
+    related: [
+      { label: "AI Evaluation Tooling", href: "/skills/ai-evaluation/" },
+      { label: "Software Quality, Security & Deployment", href: "/skills/security-delivery/" },
+    ],
   },
   {
     role: "Clinical Software & Data Systems Developer",
@@ -62,11 +76,16 @@ export const experience: ExperienceRole[] = [
     start: "Oct 2024",
     end: "Dec 2025",
     sortKey: "2024-10",
-    summary:
-      "I built Python and Node.js REST endpoints to ingest structured clinical surveillance records. I developed SQL-backed transformations and validation checks for null values, duplicates and schema mismatches, and I contributed React dashboard components that made processing status and surveillance indicators visible. I used Docker for selected service environments and explored Kubernetes deployment patterns.",
+    bullets: [
+      "Developed Python and Node.js REST endpoints for healthcare application workflows, integrating structured clinical surveillance records with downstream services.",
+      "Implemented SQL-backed data access, request validation and backend processing logic to enforce field requirements, reject malformed inputs and improve service reliability.",
+      "Built React interface components connected to backend endpoints, providing healthcare staff with application views of surveillance records and processing states.",
+      "Containerised selected application services using Docker, documented integration-test cases and evaluated deployment considerations; Kubernetes work remained exploratory.",
+    ],
     related: [
-      { label: "Engineering and APIs", href: "/skills/engineering-apis/" },
-      { label: "Frontend and interaction", href: "/skills/frontend-interaction/" },
+      { label: "Backend Engineering & APIs", href: "/skills/engineering-apis/" },
+      { label: "Full-Stack Frontend Development", href: "/skills/frontend-interaction/" },
+      { label: "Databases & Application Integration", href: "/skills/databases-integration/" },
     ],
   },
   {
@@ -76,11 +95,15 @@ export const experience: ExperienceRole[] = [
     start: "Jul 2023",
     end: "Sep 2024",
     sortKey: "2023-07",
-    summary:
-      "I developed Python routines and SQL queries for preparing healthcare records and contributed to API-based retrieval of validated data. I supported structured error handling and checks for duplicates, missing fields and inconsistent formats. I investigated query and pipeline problems, documenting reproducible issues and fixes for maintenance work.",
+    bullets: [
+      "Implemented Python backend routines and SQL queries for healthcare record processing, retrieval and consistent application-level representation.",
+      "Contributed to API data-access functions with input validation, predictable error responses and handling for incomplete or inconsistent records.",
+      "Debugged database queries and backend processing defects, tracing failures to reproducible cases and documenting corrections for maintainers.",
+      "Added reusable checks for identifiers, record formats and duplicate inputs to strengthen the reliability of healthcare application services.",
+    ],
     related: [
-      { label: "Engineering and APIs", href: "/skills/engineering-apis/" },
-      { label: "Data engineering and analytics", href: "/skills/data-analytics/" },
+      { label: "Backend Engineering & APIs", href: "/skills/engineering-apis/" },
+      { label: "Databases & Application Integration", href: "/skills/databases-integration/" },
     ],
   },
   {
@@ -90,11 +113,14 @@ export const experience: ExperienceRole[] = [
     start: "Jun 2022",
     end: "May 2023",
     sortKey: "2022-06",
-    summary:
-      "I prepared Python and R scripts and SQL queries to clean and summarize epidemiological datasets for surveillance reporting. I reviewed missing values and inconsistent diagnostic or location fields, assisted with DHIS2-compatible exports and documented mapping discrepancies while collaborating with GIS and software teams.",
+    bullets: [
+      "Wrote introductory Python, R and SQL routines supporting healthcare information systems and surveillance reporting workflows.",
+      "Assisted with structured field mapping and DHIS2-compatible exports, identifying integration issues in geographic, diagnostic and required fields.",
+      "Worked with GIS and software colleagues to troubleshoot synchronisation issues and document technical problems affecting field-reporting systems.",
+    ],
     related: [
-      { label: "Data engineering and analytics", href: "/skills/data-analytics/" },
-      { label: "Healthcare systems", href: "/skills/healthcare-systems/" },
+      { label: "Databases & Application Integration", href: "/skills/databases-integration/" },
+      { label: "Healthcare Technology & Interoperability", href: "/skills/healthcare-systems/" },
     ],
   },
   {
@@ -104,8 +130,12 @@ export const experience: ExperienceRole[] = [
     start: "Sep 2021",
     end: "Dec 2021",
     sortKey: "2021-09",
-    summary:
-      "I reviewed electronic patient and laboratory records for incomplete, inconsistent or duplicated entries. I used introductory Python scripts and SQL queries for repeatable cleaning and reconciliation, drawing on microbiology knowledge to flag laboratory and diagnostic inconsistencies for review.",
-    related: [{ label: "Healthcare systems", href: "/skills/healthcare-systems/" }],
+    bullets: [
+      "Supported electronic health record and laboratory software workflows by identifying incomplete, inconsistent and duplicate records for review.",
+      "Used introductory Python scripts and SQL queries to support repeatable checks and report application-data issues to the technical team.",
+    ],
+    related: [
+      { label: "Healthcare Technology & Interoperability", href: "/skills/healthcare-systems/" },
+    ],
   },
 ];

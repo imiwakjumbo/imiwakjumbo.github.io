@@ -91,24 +91,27 @@ const FAVICON_DERIVATIVES = new Map([
 ]);
 
 const REQUIRED_STRINGS = {
+  "src/content/identity.ts": [
+    'headline: "Software Engineer | Full-Stack Developer | HealthTech Engineer"',
+    'headlineRoles: ["SOFTWARE ENGINEER", "FULL-STACK DEVELOPER", "HEALTHTECH ENGINEER"]',
+    "I design, build and test full-stack software applications for healthcare technology, combining modern frontend development, backend engineering, secure APIs, database integration and reliable system architecture.",
+    "specialising in healthcare technology",
+  ],
   "src/content/profile.ts": [
     "IMIWAK JUMBO",
-    "Software & AI Engineer | Full-Stack Developer | Data Analytics",
-    "SOFTWARE & AI ENGINEER",
-    "FULL-STACK DEVELOPER",
-    "DATA ANALYTICS",
-    "I design and build reliable APIs, data platforms and evaluation systems, with deep experience in healthcare.",
-    "Software engineered to be trusted",
-    "I build backend systems, data pipelines and AI evaluation tools where correctness matters. Healthcare is where I put that discipline to work.",
-    "I am a software engineer specializing in backend development, data systems and AI evaluation, with a strong focus on healthcare technology.",
-    "Engineering capabilities, explained",
-    "Software systems and the evidence behind them",
-    "Engineering work across the software lifecycle",
-    "Let's discuss engineering work",
+    "professionalIdentity.headline",
+    "professionalIdentity.headlineRoles",
+    "professionalIdentity.heroIntro",
     "CORE STACK",
+    "Software engineered to be trusted",
+    "Selected software engineering projects",
+  ],
+  "src/components/home/Hero.tsx": [
+    "Explore Software Projects",
+    "View Experience",
   ],
   "src/content/experience.ts": [
-    "Founding Healthcare Software Engineer & Healthcare Technology Lead",
+    "Founding Software Engineer & Healthcare Technology Lead",
     "Atlanai AI",
     "https://atlanai.net",
     "Collaboration",
@@ -129,60 +132,98 @@ const REQUIRED_STRINGS = {
     "Oct 2026",
     "Jan 2026",
     "Oct 2024",
+    "Dec 2025",
     "Jul 2023",
+    "Sep 2024",
     "Jun 2022",
+    "May 2023",
     "Sep 2021",
-    "I lead healthcare-focused software engineering within Atlanai AI, translating clinical, biomedical and health informatics requirements into application specifications and implementation plans.",
+    "Dec 2021",
+    "Lead software engineering direction for healthcare-oriented applications",
+    "Developed Python-based evaluation tooling for clinical AI systems",
+    "Developed Python and Node.js REST endpoints for healthcare application workflows",
+    "Implemented Python backend routines and SQL queries for healthcare record processing",
+    "Assisted with structured field mapping and DHIS2-compatible exports",
+    "Supported electronic health record and laboratory software workflows",
   ],
   "src/content/projects.ts": [
+    "Selected Software Engineering Projects",
+    "Full-Stack Healthcare Integration & Interoperability Platform",
+    "Healthcare Software Testing & AI Code Assurance",
+    "Full-Stack Healthcare Web Application",
     "https://github.com/imiwakjumbo/medlattice-data-platform",
     "https://github.com/imiwakjumbo/medcode-assurance-lab",
     "https://github.com/imiwakjumbo/vectora-health-analytics",
-    'intendedLabel: "Intended GitHub repository"',
-    "Repository publication in progress. I will use this destination for the source when it becomes publicly available.",
     "Public source | Synthetic demonstration",
     "Public source | Restricted execution",
-    "Locally implemented and tested | Repository publication in progress",
+    "Public source | CI verified",
+    "View MedLattice repository",
+    "View MedCode repository",
+    "View VECTORA repository",
+    "I directed AI-assisted development of MedLattice",
+    "I directed AI-assisted development of MedCode Assurance Lab",
+    "I developed VECTORA locally as a full-stack application",
+    "**129 passing pytest tests**",
+    "**93 passing backend tests**",
     "**106 passing backend tests**",
     "**58 passing frontend unit tests**",
     "**117 passing Playwright tests**",
-    "**7,014 evaluated series**",
-    "**129 passing pytest tests**",
-    "**93 passing backend tests**",
+    "previously documented test results",
+    "have not re-run them",
+    "no independent external security review",
+    "container image is defined but has not been built",
+    "not clinical advice",
   ],
   "src/content/skills.ts": [
-    "Engineering and APIs",
-    "Frontend and interaction",
-    "Data engineering and analytics",
-    "Healthcare systems and interoperability",
-    "Security, reliability and delivery",
-    "AI and machine learning evaluation",
+    "Software Engineering & Architecture",
+    "Full-Stack Frontend Development",
+    "Backend Engineering & APIs",
+    "Databases & Application Integration",
+    "Healthcare Technology & Interoperability",
+    "Software Quality, Security & Deployment",
+    'id: "software-engineering-architecture"',
+    'id: "frontend-interaction"',
+    'id: "engineering-apis"',
+    'id: "databases-integration"',
+    'id: "healthcare-systems"',
+    'id: "security-delivery"',
+    'id: "ai-evaluation"',
+    'group: "supporting"',
     'slug: "python"',
     'slug: "fastapi"',
     'slug: "typescript"',
+    'slug: "react"',
+    'slug: "next-js"',
     'slug: "postgresql"',
-    'slug: "healthcare-analytics"',
+    'slug: "sql"',
+    'slug: "pandas"',
+    'slug: "numpy"',
+    'slug: "pytorch"',
+    'slug: "docker"',
+    'slug: "synthetic-fhir-r4-exports"',
+    'slug: "dhis2-compatible-exports"',
     'slug: "hl7-v2"',
     'slug: "smart-on-fhir"',
-    "I label HL7 v2 and SMART on FHIR as developing competencies and Kubernetes as fundamentals.",
+    'slug: "healthcare-api-integration"',
     "export const coreStack",
     "PyTorch",
     "Docker",
-    "docker-compose-configuration",
+    "No portfolio project claims a Celery deployment",
+    "I do not claim production cluster administration",
   ],
   "src/content/principles.ts": [
-    "Data quality first",
-    "Interoperability with limits",
-    "Evidence over assertion",
-    "Security at the server",
-    "Reproducibility",
-    "Honest AI evaluation",
-    "data-quality-first",
-    "interoperability-with-limits",
-    "evidence-over-assertion",
+    "Requirements become executable contracts",
+    "Clear boundaries and maintainable architecture",
+    "Security enforced at the server",
+    "Testing and evidence before release",
+    "Bounded healthcare interoperability",
+    "Traceability and honest limits",
+    "executable-requirements",
+    "clear-application-boundaries",
     "security-at-the-server",
-    "reproducibility",
-    "honest-ai-evaluation",
+    "evidence-over-assertion",
+    "interoperability-with-limits",
+    "traceability-and-honest-limits",
   ],
   "src/content/education.ts": [
     "M.Sc. in Computer Engineering",
@@ -198,21 +239,21 @@ const REQUIRED_STRINGS = {
     "University of Pennsylvania (Coursera)",
     "Google IT Automation with Python Professional Certificate",
     "Google (Coursera)",
+    "They are not clinical qualifications",
   ],
   "src/content/site.ts": [
+    'title: "Software Engineer | Full-Stack Developer | HealthTech Engineer"',
     "Colchester, United Kingdom",
-    "Colchester, United Kingdom · Engineering Portfolio",
+    "Colchester, United Kingdom · Software Engineering Portfolio",
     "imiwakjumbo.tech@gmail.com",
     "https://github.com/imiwakjumbo",
     "https://www.linkedin.com/in/imiwak-jumbo",
-    "I build software, data systems and AI evaluation workflows with particular experience in healthcare technology. Explore my projects or reach out to discuss engineering work.",
+    "I am a software engineer and full-stack developer building healthcare technology applications.",
     "© 2026 Imiwak Jumbo. Built with Next.js, TypeScript and Tailwind CSS.",
   ],
   "src/content/publications.ts": [
-    "Coming soon",
-    "Publication details not yet supplied",
-    "[ORCID ID]",
-    "I will link my ORCID record here once I provide the identifier.",
+    "Publications will be added here when a completed work is available for public release.",
+    "No publication is currently listed.",
   ],
 };
 
@@ -367,10 +408,38 @@ const forbiddenPhrases = [
   "Senior Engineer",
   "tel:",
   "phone:",
+  // Retired positioning (January 2027 repositioning).
+  "software & ai engineer",
+  "software & data engineer",
+  "founding healthcare software engineer",
+  "data engineering and analytics",
+  "healthcare analytics",
+  "biostatistic",
+  "statistical reporting",
+  "orcid",
+  "coming soon",
+  "repository publication in progress",
+  "intended github repository",
+  // Tools absent from the final CV must not be claimed.
+  "langchain",
+  "faiss",
+  "mlflow",
+  "scikit-learn",
+  "hashed sessions",
+  "scrypt",
+  // Clinical or legal inflation.
+  "medical doctor",
+  "clinical licence",
+  "clinical license",
+  "co-founder",
+  "cofounder",
 ];
 const contentFiles = walk(join(ROOT, "src"), (p) => /\.(ts|tsx)$/.test(p));
 for (const file of contentFiles) {
   const rel = relative(ROOT, file);
+  if (rel.endsWith("LegacySkillRedirect.tsx")) {
+    continue; // compatibility map: retired anchor names appear only as redirect keys
+  }
   const content = readFileSync(file, "utf8").toLowerCase();
   for (const phrase of forbiddenPhrases) {
     if (content.includes(phrase.toLowerCase())) {
@@ -379,6 +448,53 @@ for (const file of contentFiles) {
   }
 }
 ok(`checked ${contentFiles.length} source files for forbidden phrasing`);
+
+// 4b. British spelling in content files.
+console.log("\n[4b] British spelling");
+const americanSpellings = [
+  // "Specialization" is intentionally excluded: it appears only inside official
+  // Coursera certification titles copied verbatim from the CV.
+  /\bbehavior(s|al)?\b/i,
+  /\bnormaliz(e|es|ed|ing)\b/i,
+  /\banalyz(e|es|ed|ing)\b/i,
+  /\blabeled\b/i,
+  /\bmodeling\b/i,
+  /\borganiz(e|es|ed|ing|ation)\b/i,
+  /\bauthoriz(e|es|ed|ing|ation)\b/i,
+  /\boptimiz(e|es|ed|ing|ation)\b/i,
+  /\bsummariz(e|es|ed|ing)\b/i,
+  /\bprioritiz(e|es|ed|ing)\b/i,
+  /\brecogniz(e|es|ed)\b/i,
+  /\butiliz(e|es|ed|ing)\b/i,
+  /\bminimiz(e|es|ed|ing)\b/i,
+  /\bmaximiz(e|es|ed|ing)\b/i,
+  /\bcentraliz(e|es|ed|ing)\b/i,
+];
+const spellingFiles = walk(join(ROOT, "src/content"), (p) => /\.ts$/.test(p));
+for (const file of spellingFiles) {
+  const rel = relative(ROOT, file);
+  const content = readFileSync(file, "utf8");
+  for (const pattern of americanSpellings) {
+    const match = content.match(pattern);
+    if (match) {
+      fail(`${rel}: American spelling "${match[0]}" (British spelling required)`);
+    }
+  }
+}
+ok(`checked ${spellingFiles.length} content files for British spelling`);
+
+// 4c. "Data Analytics" may appear only inside the historical CV job title.
+console.log("\n[4c] Analytics wording");
+for (const file of contentFiles) {
+  const rel = relative(ROOT, file);
+  const content = readFileSync(file, "utf8");
+  const allowed = "Data Analytics and Health Systems Intern";
+  const stripped = content.split(allowed).join("");
+  if (/data analytics/i.test(stripped)) {
+    fail(`${rel}: "Data Analytics" used outside the historical job title`);
+  }
+}
+ok(`checked "Data Analytics" usage across ${contentFiles.length} source files`);
 
 if (warnings.length > 0) {
   console.log(`\nWarnings:`);

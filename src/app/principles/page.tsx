@@ -7,7 +7,7 @@ import { createPageMetadata } from "@/lib/metadata";
 export const metadata: Metadata = createPageMetadata({
   title: "Engineering principles",
   description:
-    "The engineering principles I apply: data quality, bounded interoperability, evidence over assertion, server-side security, reproducibility and honest AI evaluation.",
+    "The engineering principles I apply to healthcare software: executable requirements, clear application boundaries, server-side security, testing and evidence before release, bounded interoperability, and traceability with honest limits.",
   path: "/principles/",
 });
 

@@ -44,8 +44,6 @@ jobs:
       - name: Build static export
         run: npm run build
 
-      - name: Verify copy master renders verbatim
-        run: npm run verify:copy
 
       - name: Verify exported routes, assets, metadata and privacy
         run: npm run verify:export

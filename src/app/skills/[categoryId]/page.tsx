@@ -40,7 +40,7 @@ export default async function SkillCategoryPage({ params }: PageProps) {
       <section className="bg-section/60">
         <div className="mx-auto max-w-[1200px] px-5 pb-10 pt-6 md:px-8 md:pb-14">
           <p className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-gold-light">
-            Expertise
+            {category.group === "supporting" ? "Supporting capability · Expertise" : "Expertise"}
           </p>
           <h1 className="mt-3 text-page-title text-ink">{category.title}</h1>
           <div aria-hidden="true" className="gold-rule mt-5 h-[2px] w-16 rounded-full" />
@@ -83,7 +83,6 @@ export default async function SkillCategoryPage({ params }: PageProps) {
                 <div aria-hidden="true" className="gold-rule mt-3 h-px w-10" />
                 <div className="mt-4 max-w-3xl space-y-3">
                   <p className="leading-[1.75] text-ink-muted">{skill.capability}</p>
-                  <p className="leading-[1.75] text-ink-muted">{category.review}</p>
                   <p className="leading-[1.75] text-ink-muted">{skill.evidence}</p>
                 </div>
                 <p className="mt-4">

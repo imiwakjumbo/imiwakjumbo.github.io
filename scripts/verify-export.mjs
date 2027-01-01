@@ -7,7 +7,10 @@
  *  - every page carries title, description, canonical, Open Graph and
  *    Twitter metadata, plus exactly one h1,
  *  - every local resource referenced by the HTML resolves to a file in out/,
- *  - the VECTORA repository URL is displayed as selectable text, never a link,
+ *  - the three project case studies link their public repositories, the
+ *    publications placeholder carries no topic or identifier, the archived
+ *    analytics compatibility page is noindex, and the published hero and
+ *    metadata carry the canonical software-engineering identity,
  *  - no em dash, phone pattern, credential pattern or unapproved email
  *    appears anywhere in the published text files,
  *  - sitemap.xml and robots.txt are present and correct.
@@ -52,14 +55,16 @@ const ROUTES = [
   { path: "about/index.html", titleIncludes: "About" },
   { path: "principles/index.html", titleIncludes: "Engineering principles" },
   { path: "skills/index.html", titleIncludes: "Technical expertise" },
-  { path: "skills/engineering-apis/index.html", titleIncludes: "Engineering and APIs" },
-  { path: "skills/frontend-interaction/index.html", titleIncludes: "Frontend and interaction" },
-  { path: "skills/data-analytics/index.html", titleIncludes: "Data engineering and analytics" },
-  { path: "skills/healthcare-systems/index.html", titleIncludes: "Healthcare systems" },
-  { path: "skills/security-delivery/index.html", titleIncludes: "Security, reliability" },
-  { path: "skills/ai-evaluation/index.html", titleIncludes: "AI and machine learning evaluation" },
+  { path: "skills/software-engineering-architecture/index.html", titleIncludes: "Software Engineering & Architecture" },
+  { path: "skills/frontend-interaction/index.html", titleIncludes: "Full-Stack Frontend Development" },
+  { path: "skills/engineering-apis/index.html", titleIncludes: "Backend Engineering & APIs" },
+  { path: "skills/databases-integration/index.html", titleIncludes: "Databases & Application Integration" },
+  { path: "skills/healthcare-systems/index.html", titleIncludes: "Healthcare Technology & Interoperability" },
+  { path: "skills/security-delivery/index.html", titleIncludes: "Software Quality, Security & Deployment" },
+  { path: "skills/ai-evaluation/index.html", titleIncludes: "AI Evaluation Tooling" },
+  { path: "skills/data-analytics/index.html", titleIncludes: "Expertise page moved", archived: true, canonical: `${SITE_URL}/skills/` },
   { path: "experience/index.html", titleIncludes: "Experience" },
-  { path: "projects/index.html", titleIncludes: "Engineering projects" },
+  { path: "projects/index.html", titleIncludes: "Software engineering projects" },
   { path: "projects/medlattice/index.html", titleIncludes: "MedLattice" },
   { path: "projects/medcode-assurance-lab/index.html", titleIncludes: "MedCode" },
   { path: "projects/vectora/index.html", titleIncludes: "VECTORA" },
@@ -106,7 +111,8 @@ for (const route of ROUTES) {
     fail(`${route.path} looks empty (${html.length} bytes)`);
     continue;
   }
-  const hasTitle = /<title>[^<]{1,}<\/title>/.test(html) && html.includes(route.titleIncludes);
+  const titleText = (html.match(/<title>([^<]+)<\/title>/)?.[1] ?? "").replace(/&amp;/g, "&");
+  const hasTitle = titleText.length > 0 && titleText.includes(route.titleIncludes.replace(/&amp;/g, "&"));
   if (!hasTitle) {
     fail(`${route.path}: title missing or does not include "${route.titleIncludes}"`);
   }
@@ -129,9 +135,10 @@ for (const route of ROUTES) {
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/);
   if (canonical) {
     const expectedPath =
-      route.path === "index.html"
+      route.canonical ??
+      (route.path === "index.html"
         ? `${SITE_URL}/`
-        : `${SITE_URL}/${route.path.replace("index.html", "")}`;
+        : `${SITE_URL}/${route.path.replace("index.html", "")}`);
     if (canonical[1] !== expectedPath) {
       fail(`${route.path}: canonical is ${canonical[1]}, expected ${expectedPath}`);
     }
@@ -146,9 +153,10 @@ const expectedUrls = [
   `${SITE_URL}/about/`,
   `${SITE_URL}/principles/`,
   `${SITE_URL}/skills/`,
-  `${SITE_URL}/skills/engineering-apis/`,
+  `${SITE_URL}/skills/software-engineering-architecture/`,
   `${SITE_URL}/skills/frontend-interaction/`,
-  `${SITE_URL}/skills/data-analytics/`,
+  `${SITE_URL}/skills/engineering-apis/`,
+  `${SITE_URL}/skills/databases-integration/`,
   `${SITE_URL}/skills/healthcare-systems/`,
   `${SITE_URL}/skills/security-delivery/`,
   `${SITE_URL}/skills/ai-evaluation/`,
@@ -167,6 +175,11 @@ for (const url of expectedUrls) {
   }
 }
 ok(`sitemap.xml contains all ${expectedUrls.length} routes`);
+if (sitemap.includes("/skills/data-analytics/")) {
+  fail("sitemap.xml lists the archived data-analytics compatibility page");
+} else {
+  ok("sitemap.xml excludes the archived compatibility page");
+}
 const robots = readFileSync(join(OUT, "robots.txt"), "utf8");
 if (!robots.includes("Sitemap: https://imiwakjumbo.github.io/sitemap.xml")) {
   fail("robots.txt does not reference the sitemap");
@@ -211,48 +224,173 @@ for (const file of htmlFiles) {
 }
 ok(`${checkedRefs} local resource references across ${htmlFiles.length} pages resolve`);
 
-console.log("\n[4] VECTORA repository display policy");
-// Owner decision (copy master v1.0): VECTORA is locally implemented and
-// tested, but its GitHub repository is not yet publicly accessible. While the
-// destination returns 404, the exact stored URL is shown as selectable
-// nonlinked text under an "Intended GitHub repository" label with a
-// publication-in-progress status. No page may render it as an href.
-{
-  const vectoraFile = join(OUT, "projects/vectora/index.html");
-  const vectoraHtml = readFileSync(vectoraFile, "utf8");
-  if (!vectoraHtml.includes(VECTORA_URL)) {
-    fail("VECTORA case study does not display the repository address");
-  } else if (vectoraHtml.includes(`href="${VECTORA_URL}"`)) {
-    fail("VECTORA case study renders the repository address as a link while it returns 404");
-  } else if (!vectoraHtml.includes("Intended GitHub repository")) {
-    fail("VECTORA case study is missing the Intended GitHub repository label");
-  } else if (!vectoraHtml.includes("Repository publication in progress")) {
-    fail("VECTORA case study is missing the publication-in-progress status");
+console.log("\n[4] Positioning, repository links and placeholder policies");
+const HEADLINE = "Software Engineer | Full-Stack Developer | HealthTech Engineer";
+const heroHtml = readFileSync(join(OUT, "index.html"), "utf8");
+
+// 4a. Canonical identity on the homepage and About page.
+for (const [label, file] of [["homepage", "index.html"], ["About page", "about/index.html"]]) {
+  const html = readFileSync(join(OUT, file), "utf8");
+  if (html.includes(HEADLINE)) {
+    ok(`${label} carries the exact headline`);
   } else {
-    ok("VECTORA repository shown as selectable text with publication-in-progress status");
+    fail(`${label} is missing the exact headline "${HEADLINE}"`);
   }
-  const projectsHtml = readFileSync(join(OUT, "projects/index.html"), "utf8");
-  if (!projectsHtml.includes("Locally implemented and tested")) {
-    fail("VECTORA project card is missing its locally implemented and tested status");
-  } else if (projectsHtml.includes(`href="${VECTORA_URL}"`)) {
-    fail("VECTORA project card renders the repository address as a link while it returns 404");
+}
+const homeTitle = heroHtml.match(/<title>([^<]+)<\/title>/)?.[1] ?? "";
+if (homeTitle === `Imiwak Jumbo | ${HEADLINE}`) {
+  ok("homepage title carries the exact headline");
+} else {
+  fail(`homepage title is "${homeTitle}", expected "Imiwak Jumbo | ${HEADLINE}"`);
+}
+const roleOrder = ["SOFTWARE ENGINEER", "FULL-STACK DEVELOPER", "HEALTHTECH ENGINEER"];
+let lastIdx = -1;
+for (const role of roleOrder) {
+  const idx = heroHtml.indexOf(`>${role}<`);
+  if (idx === -1) {
+    fail(`homepage hero is missing the role badge ${role}`);
+  } else if (idx < lastIdx) {
+    fail(`homepage hero role badges are out of order at ${role}`);
   } else {
-    ok("VECTORA project card shows the honest status without a repository link");
+    lastIdx = idx;
   }
-  const homePageHtml = readFileSync(join(OUT, "index.html"), "utf8");
-  if (homePageHtml.includes(`href="${VECTORA_URL}"`)) {
-    fail("homepage links the VECTORA repository while it returns 404");
-  } else {
-    ok("homepage never links the VECTORA repository");
+}
+if (lastIdx !== -1) {
+  ok("homepage hero role badges present in the canonical order");
+}
+
+// 4b. Retired positioning must not appear in any published page.
+const retired = [
+  "Software &amp; AI Engineer",
+  "Software & AI Engineer",
+  "Software &amp; Data Engineer",
+  "Software & Data Engineer",
+  "Founding Healthcare Software Engineer",
+  "Data engineering and analytics",
+  "ORCID",
+  "Coming soon",
+  "Repository publication in progress",
+];
+for (const file of htmlFiles) {
+  const html = readFileSync(file, "utf8");
+  if (relative(OUT, file) === "skills/data-analytics/index.html") {
+    continue; // archived compatibility page, noindex and unlinked
   }
-  for (const file of htmlFiles) {
-    const html = readFileSync(file, "utf8");
-    if (/VECTORA[^<]{0,120}(verified public repository|active public repository|completed public repository|published repository)/i.test(html)) {
-      fail(`${relative(OUT, file)} describes the VECTORA repository as verified, active or published`);
+  for (const phrase of retired) {
+    if (html.includes(phrase)) {
+      fail(`${relative(OUT, file)} still contains retired wording "${phrase}"`);
     }
   }
-  ok("VECTORA repository never described as verified, active or published");
 }
+ok(`no retired positioning across ${htmlFiles.length} pages`);
+
+// 4c. Project case studies link their verified public repositories.
+const repositories = {
+  "projects/medlattice/index.html": "https://github.com/imiwakjumbo/medlattice-data-platform",
+  "projects/medcode-assurance-lab/index.html": "https://github.com/imiwakjumbo/medcode-assurance-lab",
+  "projects/vectora/index.html": VECTORA_URL,
+};
+for (const [file, url] of Object.entries(repositories)) {
+  const html = readFileSync(join(OUT, file), "utf8");
+  if (html.includes(`href="${url}"`)) {
+    ok(`${file} links its public repository`);
+  } else {
+    fail(`${file} does not link its public repository ${url}`);
+  }
+}
+
+// 4d. Publications placeholder: neutral statement, no topic, no identifier.
+const publicationsHtml = readFileSync(join(OUT, "publications/index.html"), "utf8");
+const publicationsBody = publicationsHtml.replace(/<script[\s\S]*?<\/script>/g, "");
+for (const required of [
+  "Publications will be added here when a completed work is available for public release.",
+  "No publication is currently listed.",
+]) {
+  if (publicationsBody.includes(required)) {
+    ok(`publications placeholder includes "${required.slice(0, 48)}"`);
+  } else {
+    fail(`publications placeholder is missing "${required}"`);
+  }
+}
+if (/application\/ld\+json[^<]*"(ScholarlyArticle|Article|PublicationEvent|Dataset)"/.test(publicationsHtml)) {
+  fail("publications page carries a publication structured-data schema");
+} else {
+  ok("publications page carries no publication structured-data schema");
+}
+if (!publicationsBody.includes('href="/projects/"')) {
+  fail("publications placeholder does not link back to selected projects");
+} else {
+  ok("publications placeholder links back to selected projects");
+}
+// The footer navigation (shared by every route) may list Publications; the
+// homepage body and header must not.
+const homeBody = heroHtml
+  .replace(/<script[\s\S]*?<\/script>/g, "")
+  .replace(/<footer[\s\S]*?<\/footer>/g, "");
+if (/\/publications\//.test(homeBody)) {
+  fail("homepage links the publications placeholder outside the footer");
+} else {
+  ok("homepage links the publications placeholder only from the footer");
+}
+
+// 4e. Navigation split: Publications in the footer only; archived page noindex.
+const headerMatch = heroHtml.match(/<nav aria-label="Primary">[\s\S]*?<\/nav>/)?.[0] ?? "";
+if (/\/publications\//.test(headerMatch)) {
+  fail("primary navigation still lists Publications");
+} else {
+  ok("primary navigation lists six destinations without Publications");
+}
+const footerMatch = heroHtml.match(/<nav aria-label="Footer">[\s\S]*?<\/nav>/)?.[0] ?? "";
+if (/\/publications\//.test(footerMatch)) {
+  ok("footer navigation retains the Publications route");
+} else {
+  fail("footer navigation is missing the Publications route");
+}
+const compatHtml = readFileSync(join(OUT, "skills/data-analytics/index.html"), "utf8");
+if (/<meta name="robots" content="noindex/.test(compatHtml) || /content="noindex, follow"/.test(compatHtml)) {
+  ok("archived compatibility page is noindex");
+} else {
+  fail("archived compatibility page is indexable");
+}
+if (/rel="canonical" href="https:\/\/imiwakjumbo\.github\.io\/skills\/"/.test(compatHtml)) {
+  ok("archived compatibility page canonicals to /skills/");
+} else {
+  fail("archived compatibility page canonical is not /skills/");
+}
+for (const file of htmlFiles) {
+  if (relative(OUT, file) === "skills/data-analytics/index.html") {
+    continue;
+  }
+  if (readFileSync(file, "utf8").includes('href="/skills/data-analytics/"')) {
+    fail(`${relative(OUT, file)} links the archived compatibility page`);
+  }
+}
+ok("no page links the archived compatibility page");
+
+// 4f. Six primary expertise categories in order, then the supporting group.
+const skillsHtml = readFileSync(join(OUT, "skills/index.html"), "utf8").replace(/<script[\s\S]*?<\/script>/g, "");
+const categoryOrder = [
+  "Software Engineering &amp; Architecture",
+  "Full-Stack Frontend Development",
+  "Backend Engineering &amp; APIs",
+  "Databases &amp; Application Integration",
+  "Healthcare Technology &amp; Interoperability",
+  "Software Quality, Security &amp; Deployment",
+  "AI Evaluation Tooling",
+];
+let cursor = -1;
+categoryOrder.forEach((title, index) => {
+  const idx = skillsHtml.indexOf(title, cursor + 1);
+  if (idx === -1) {
+    fail(`expertise landing is missing category "${title}"`);
+  } else {
+    if (idx < cursor) {
+      fail(`expertise landing category order is wrong at "${title}"`);
+    }
+    cursor = idx;
+    ok(`expertise category ${index + 1}: ${title.replace(/&amp;/g, "&")}`);
+  }
+});
 
 console.log("\n[5] Published text scan (dash, phone, secrets, email)");
 const textFiles = allFiles.filter((f) => /\.(html|js|css|txt|xml|webmanifest|json)$/i.test(f));

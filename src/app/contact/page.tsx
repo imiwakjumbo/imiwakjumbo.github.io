@@ -18,7 +18,7 @@ export default function ContactPage() {
 
       <PageHero
         title="Contact"
-        description="I welcome conversations about software engineering, full-stack development, healthcare data systems and AI evaluation. If you would like to discuss a project, a technical role or a collaboration, email is the best place to start."
+        description="I welcome conversations about software engineering, full-stack application development and healthcare technology. If you would like to discuss a project, a technical role or a collaboration, email is the best place to start."
       />
 
       <section aria-label="Contact channels">

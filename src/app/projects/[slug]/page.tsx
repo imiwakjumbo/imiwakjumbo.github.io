@@ -78,9 +78,7 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
         <div className="mx-auto max-w-[1200px] px-5 pb-12 pt-6 md:px-8 md:pb-16">
           <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
             <div>
-              {project.slug === "vectora" ? (
-                <StatusBadge kind={project.status.kind} label={project.status.short} />
-              ) : null}
+              <StatusBadge kind={project.status.kind} label={project.status.short} />
               <h1 id="case-title" className="mt-4 text-page-title text-ink">
                 {project.name}
               </h1>
@@ -107,7 +105,22 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
         </div>
       </section>
 
-      <section aria-labelledby="architecture-heading" className="bg-section/60">
+      <section aria-labelledby="scope-heading" className="bg-section/60">
+        <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+          <h2 id="scope-heading" className="text-section-title text-ink">
+            Functional scope
+          </h2>
+          <ul className="max-w-2xl list-disc space-y-3 pl-5 leading-[1.75] text-ink-muted marker:text-rose">
+            {study.scope.map((item) => (
+              <li key={item.slice(0, 48)} className="pl-1">
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="architecture-heading">
         <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <h2 id="architecture-heading" className="text-section-title text-ink">
             {study.architectureHeading}
@@ -116,6 +129,17 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
             <p className="leading-[1.75] text-ink-muted">
               <RichText text={study.architecture} />
             </p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="contribution-heading" className="bg-section/60">
+        <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 md:px-8 md:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+          <h2 id="contribution-heading" className="text-section-title text-ink">
+            My contribution
+          </h2>
+          <div className="max-w-2xl">
+            <p className="leading-[1.75] text-ink-muted">{study.contribution}</p>
           </div>
         </div>
       </section>
@@ -188,31 +212,18 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
       <section aria-labelledby="source-heading" className="bg-section/60">
         <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-20">
           <h2 id="source-heading" className="text-section-title text-ink">
-            Source and next step
+            Source repository
           </h2>
           <div className="mt-8 max-w-3xl rounded-2xl border border-line bg-surface p-6 md:p-8">
-            {project.repository.isPublic && project.repository.buttonLabel ? (
-              <a
-                href={project.repository.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex rounded-md bg-rose-action px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-rose"
-              >
-                {project.repository.buttonLabel}
-              </a>
-            ) : (
-              <div>
-                <p className="text-caption font-semibold uppercase tracking-[0.14em] text-gold-light">
-                  {project.repository.intendedLabel}
-                </p>
-                <p className="mt-2 break-all font-mono text-sm text-ink">
-                  {project.repository.url}
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-ink-muted">
-                  {project.repository.statusText}
-                </p>
-              </div>
-            )}
+            <a
+              href={project.repository.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center rounded-md bg-rose-action px-5 py-3 text-sm font-semibold text-white transition-colors duration-150 hover:bg-rose"
+            >
+              {project.repository.buttonLabel ?? "View repository"}
+            </a>
+            <p className="mt-4 break-all font-mono text-sm text-ink-muted">{project.repository.url}</p>
             <p className="mt-6">
               <Link
                 href="/projects/"

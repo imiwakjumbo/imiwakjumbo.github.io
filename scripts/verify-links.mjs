@@ -4,11 +4,9 @@
  *
  *  - every internal link in every generated page resolves to a file in out/,
  *  - every external link that is rendered resolves over the network,
- *  - the VECTORA repository address is displayed as selectable nonlinked
- *    text with a publication-in-progress status while its destination
- *    returns 404; no page may render it as an href. If the destination
- *    becomes reachable, this script fails so the stored URL can be switched
- *    into a real repository button.
+ *  - every project case study links its public repository, and the VECTORA
+ *    repository (verified public in January 2027) is a real link whose
+ *    destination resolves.
  *
  * Network failures are reported, never hidden. LinkedIn answers automated
  * requests with HTTP 999 (bot wall); that is reported as reachable with a
@@ -122,22 +120,26 @@ for (const [href, count] of externalLinks) {
   }
 }
 
-console.log("\n[3] VECTORA repository display policy recheck");
-if (externalLinks.has(VECTORA_URL)) {
-  fail(`${VECTORA_URL} is rendered as a link; it must be selectable text while it returns 404`);
+console.log("\n[3] Project repository links");
+const projectRepositories = [
+  ["projects/medlattice/index.html", "https://github.com/imiwakjumbo/medlattice-data-platform"],
+  ["projects/medcode-assurance-lab/index.html", "https://github.com/imiwakjumbo/medcode-assurance-lab"],
+  ["projects/vectora/index.html", VECTORA_URL],
+];
+for (const [file, url] of projectRepositories) {
+  const html = readFileSync(join(OUT, file), "utf8");
+  if (!html.includes(`href="${url}"`)) {
+    fail(`${file} does not render its repository as a link`);
+  }
+}
+if (!externalLinks.has(VECTORA_URL)) {
+  fail(`${VECTORA_URL} is not rendered as a link; the repository is public and must be linked`);
 }
 const vectora = await fetchStatus(VECTORA_URL);
-const vectoraHtml = readFileSync(join(OUT, "projects/vectora/index.html"), "utf8");
-if (vectora.status === 404) {
-  if (vectoraHtml.includes(VECTORA_URL) && vectoraHtml.includes("Repository publication in progress")) {
-    note("VECTORA repository still 404; the address is displayed as selectable text with the publication-in-progress status, as intended.");
-  } else {
-    fail("VECTORA repository is 404 but the case study lacks the displayed address or publication-in-progress status.");
-  }
-} else if (vectora.status >= 200 && vectora.status < 400) {
-  fail(`VECTORA repository is now reachable (${vectora.status}). Switch the exact stored URL into a clickable repository button.`);
+if (vectora.status >= 200 && vectora.status < 400) {
+  ok(`VECTORA repository is reachable (${vectora.status}) and linked from the case study`);
 } else {
-  note(`VECTORA repository returned ${vectora.status}; keeping the selectable-text display.`);
+  fail(`VECTORA repository returned ${vectora.status}; the case study links it, so restore public access or update the case study`);
 }
 
 console.log("");

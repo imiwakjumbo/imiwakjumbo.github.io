@@ -6,12 +6,14 @@ const routes = [
   "/about/",
   "/principles/",
   "/skills/",
-  "/skills/engineering-apis/",
+  "/skills/software-engineering-architecture/",
   "/skills/frontend-interaction/",
-  "/skills/data-analytics/",
+  "/skills/engineering-apis/",
+  "/skills/databases-integration/",
   "/skills/healthcare-systems/",
   "/skills/security-delivery/",
   "/skills/ai-evaluation/",
+  "/skills/data-analytics/",
   "/experience/",
   "/projects/",
   "/projects/medlattice/",
@@ -68,7 +70,7 @@ test.describe("keyboard navigation", () => {
 
   test("keyboard focus shows a visible focus indicator", async ({ page }) => {
     await page.goto("/");
-    const link = page.getByRole("link", { name: "Explore Projects" });
+    const link = page.getByRole("link", { name: "Explore Software Projects" });
     await link.focus();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
@@ -97,7 +99,7 @@ test.describe("keyboard navigation", () => {
 
   test("principle cards are focusable links with visible text", async ({ page }) => {
     await page.goto("/about/");
-    const card = page.getByRole("link", { name: /Data quality first/ }).first();
+    const card = page.getByRole("link", { name: /Requirements become executable contracts/ }).first();
     await card.focus();
     expect(await card.evaluate((node) => node === document.activeElement)).toBe(true);
   });

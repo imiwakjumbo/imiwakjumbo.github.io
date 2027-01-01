@@ -1,50 +1,50 @@
+import { professionalIdentity } from "@/content/identity";
+
 export const profile = {
   /** Hero display name, uppercase by owner decision (2026-12-31 follow-up). */
   heroName: "IMIWAK JUMBO",
-  /** Professional headline, exact wording specified by the owner. */
-  headline: "Software & AI Engineer | Full-Stack Developer | Data Analytics",
-  /** Role badges displayed in the hero, exact owner-specified labels. */
-  heroRoles: ["SOFTWARE & AI ENGINEER", "FULL-STACK DEVELOPER", "DATA ANALYTICS"],
+  /** Professional headline, read from the canonical identity constant. */
+  headline: professionalIdentity.headline,
+  /** Role badges displayed in the hero, in the canonical order. */
+  heroRoles: [...professionalIdentity.headlineRoles],
   location: "Colchester, United Kingdom",
-  /** Hero introductory paragraph, exact wording specified by the owner. */
-  heroLede:
-    "I design and build reliable APIs, data platforms and evaluation systems, with deep experience in healthcare.",
+  /** Hero introductory paragraph, read from the canonical identity constant. */
+  heroLede: professionalIdentity.heroIntro,
   /** Label above the hero Core Stack badges (31 December 2026 instruction). */
   heroCoreStackLabel: "CORE STACK",
-  /** Home About preview heading, exact wording specified by the owner. */
+  /** Home About preview heading. */
   aboutHeading: "Software engineered to be trusted",
-  /** Home About preview introductory statement, exact owner wording. */
+  /** Home About preview introductory statement. */
   aboutIntro:
-    "I build backend systems, data pipelines and AI evaluation tools where correctness matters. Healthcare is where I put that discipline to work.",
-  /** Concise software-engineering biography, exact owner wording. */
-  aboutParagraph:
-    "I am a software engineer specializing in backend development, data systems and AI evaluation, with a strong focus on healthcare technology. As Founding Healthcare Software Engineer and Healthcare Technology Lead at Atlanai, I translate complex requirements into software architectures, REST APIs, database systems and reliable data workflows using Python, FastAPI, PostgreSQL and TypeScript. My work combines practical software development with data quality, automated testing, interoperability and secure system design.",
-  /** Home preview copy, transcribed verbatim from the copy master. */
+    "I am a software engineer and full-stack developer building healthcare technology applications: frontend interfaces, backend services, secure APIs and PostgreSQL-backed persistence.",
+  /** Home About preview supporting paragraph. */
+  aboutParagraph: professionalIdentity.shortDescriptor,
+  /** Home preview copy. */
   home: {
     aboutCta: "Read my approach",
     aboutEyebrow: "ABOUT",
     expertiseEyebrow: "EXPERTISE",
-    expertiseHeading: "Engineering capabilities, explained",
+    expertiseHeading: "Software engineering expertise",
     expertiseBody:
-      "I work across programming, application interfaces, databases, analytics, healthcare interoperability, security and AI evaluation. I explain each capability through its engineering purpose, practical use and the evidence available in my work, rather than treating a list of tools as a substitute for demonstrated ability.",
+      "My expertise is organised around the disciplines used to build healthcare software: architecture, full-stack frontend development, backend APIs, databases and integration, healthcare interoperability, and quality, security and deployment. Each category explains every capability through its engineering purpose and the evidence behind it.",
     expertiseCta: "Explore technical expertise",
     projectsEyebrow: "SELECTED PROJECTS",
-    projectsHeading: "Software systems and the evidence behind them",
+    projectsHeading: "Selected software engineering projects",
     projectsBody:
-      "I work from requirements and engineering constraints through architecture, implementation and verification. These three case studies show different sides of that process: clinical data quality, coding-agent assurance and public-health analytics. Each reading page explains its decisions and limitations before opening the source repository.",
+      "Three healthcare software applications, each presented as an engineering case study: the problem, the functional scope, the architecture, my contribution, the tests and the limits. Every reading page ends at its public source repository.",
     projectsCta: "View all projects",
     experienceEyebrow: "EXPERIENCE",
-    experienceHeading: "Engineering work across the software lifecycle",
+    experienceHeading: "From healthcare systems intern to healthcare software lead",
     experienceBody:
-      "My experience includes clinical software systems, structured data processing, backend services and AI evaluation. I have worked with validation rules, REST APIs, SQL-backed transformations, reproducible testing and technical review criteria in healthcare-focused environments.",
+      "I have progressed from electronic health record and health information internships through junior backend development and clinical software development to healthcare application engineering direction. The roles below follow the titles and dates in my CV.",
     experienceCta: "Explore experience",
     educationHeading: "Education",
     educationBody:
-      "I bring together computer engineering, bioinformatics and microbiology. That combination informs how I approach software reliability, biomedical data structures and healthcare-domain requirements.",
+      "An M.Sc. in Computer Engineering applied to healthcare software, with a PGD in Bioinformatics and a B.Sc. in Microbiology informing the requirements, laboratory information and interoperability constraints of the systems I build.",
     educationCta: "View education and certifications",
-    contactHeading: "Let's discuss engineering work",
+    contactHeading: "Let's discuss software engineering",
     contactBody:
-      "I welcome conversations about software engineering, full-stack development, data systems and AI evaluation, especially where reliability and traceable evidence matter.",
+      "I welcome conversations about software engineering, full-stack application development and healthcare technology, especially where reliability and traceable evidence matter.",
     contactCta: "Email me",
   },
 } as const;

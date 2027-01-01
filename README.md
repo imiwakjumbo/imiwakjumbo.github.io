@@ -1,6 +1,6 @@
-# Imiwak Jumbo | Engineering Portfolio
+# Imiwak Jumbo | Software Engineering Portfolio
 
-The personal portfolio of Imiwak Jumbo, healthcare software engineer, published at
+The personal portfolio of Imiwak Jumbo, Software Engineer | Full-Stack Developer | HealthTech Engineer, published at
 [https://imiwakjumbo.github.io/](https://imiwakjumbo.github.io/).
 
 Built as a statically exported Next.js application and served from the GitHub Pages
@@ -20,24 +20,35 @@ No database, backend service, analytics or tracking is used. The site is fully s
 
 ## Content and structure
 
-All copy is derived from the CV-derived typed content modules under `src/content/`:
+All copy is derived from the CV-derived typed content modules under `src/content/`.
+The canonical professional identity (headline, role badges, hero introduction,
+About narrative) lives in `identity.ts`; every route and metadata field reads
+its positioning from that constant.
 
 | Module | Contents |
 |---|---|
-| `site.ts` | Site identity, navigation, contact channels |
-| `profile.ts` | Hero copy and About narrative |
-| `experience.ts` | Six CV roles with exact employers and dates |
-| `skills.ts` | Six capability categories, developing skills marked as developing |
-| `projects.ts` | Three projects with full case studies and typed repository metadata |
+| `identity.ts` | Canonical headline, role badges, hero introduction, About narrative |
+| `site.ts` | Site identity, header and footer navigation, contact channels |
+| `profile.ts` | Hero copy and homepage previews |
+| `experience.ts` | Six CV roles with exact titles, employers, dates and bullets |
+| `skills.ts` | Six primary engineering categories plus one supporting AI evaluation group |
+| `projects.ts` | Three healthcare software applications with full case studies |
+| `principles.ts` | Six engineering principles in engineering-first order |
 | `education.ts` | Three degrees and four certifications |
-| `publications.ts` | Honest nonclickable placeholders (nothing invented) |
+| `publications.ts` | Neutral placeholder (nothing invented, no topic or identifier) |
 | `assets.ts` | The six approved images and their alt text |
 
-The three project case studies separate implemented and verified behaviour from
-designed or architected behaviour. The VECTORA repository is being developed as a
-separate project: its exact address is displayed as the intended destination with
-a clear "Repository coming soon" status, and the verification suite treats its
-temporary HTTP 404 as a documented exception rather than a build failure.
+The three project case studies follow the same structure: problem, functional
+scope, architecture, personal contribution (including AI-assisted development
+attribution), engineering decisions, testing with documented evidence, and
+release limits. Recorded test results are labelled as previously documented
+evidence with the commit they were observed against. All three repositories are
+public and linked from their case studies.
+
+`/skills/data-analytics/` is an archived, noindex compatibility page for inbound
+links to the retired analytics category. It redirects known legacy anchors to
+their new engineering destinations, is excluded from the sitemap and is not
+linked from navigation.
 
 Only the six owner-supplied images under `public/images/` appear on the site. Their
 SHA-256 hashes are pinned in `scripts/verify-content.mjs` so the approved artwork
@@ -71,9 +82,13 @@ build, export verification, link verification and the Playwright suites at deskt
 request and on every push to `main` before the Pages deployment step.
 
 Content checks include: no em dashes in public copy, no telephone numbers, no
-credentials in tracked files, exact CV role and employer strings, exact repository
-URLs, byte-identical approved images, pinned favicon derivatives, and no
-additional image files.
+credentials in tracked files, the exact headline and role badges, exact CV role,
+employer and date strings, exact repository URLs, British spelling in content,
+no retired positioning wording, byte-identical approved images, pinned favicon
+derivatives, and no additional image files. Export checks confirm the canonical
+identity on the homepage and About page, the category order, linked project
+repositories, the neutral publications placeholder and the noindex status of the
+archived compatibility page.
 
 ## Deployment
 

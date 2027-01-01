@@ -9,9 +9,15 @@ type ExperienceTimelineProps = {
    * heading such as the homepage experience preview.
    */
   headingLevel?: "h2" | "h3";
+  /** Maximum number of responsibility bullets shown per role. */
+  bulletLimit?: number;
 };
 
-export function ExperienceTimeline({ roles, headingLevel = "h3" }: ExperienceTimelineProps) {
+export function ExperienceTimeline({
+  roles,
+  headingLevel = "h3",
+  bulletLimit,
+}: ExperienceTimelineProps) {
   const RoleHeading = headingLevel;
 
   return (
@@ -50,9 +56,15 @@ export function ExperienceTimeline({ roles, headingLevel = "h3" }: ExperienceTim
               )}
               <span className="text-ink-muted"> | {role.context}</span>
             </p>
-            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-muted">
-              {role.summary}
-            </p>
+            <ul className="mt-3 max-w-3xl list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-muted marker:text-rose">
+              {(bulletLimit ? role.bullets.slice(0, bulletLimit) : role.bullets).map(
+                (bullet, bulletIndex) => (
+                  <li key={`${role.sortKey}-${bulletIndex}`} className="pl-1">
+                    {bullet}
+                  </li>
+                ),
+              )}
+            </ul>
             <p className="mt-3">
               <span className="text-caption font-semibold uppercase tracking-wide text-gold-light">
                 Related:{" "}

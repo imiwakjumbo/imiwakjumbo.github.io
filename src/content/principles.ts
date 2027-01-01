@@ -12,128 +12,115 @@ export type Principle = {
   related: SkillLink[];
 };
 
+const relatedExperience: SkillLink = { label: "Professional experience", href: "/experience/" };
+const relatedMedlattice: SkillLink = { label: "MedLattice", href: "/projects/medlattice/" };
+const relatedMedcode: SkillLink = {
+  label: "MedCode Assurance Lab",
+  href: "/projects/medcode-assurance-lab/",
+};
+const relatedVectora: SkillLink = { label: "VECTORA", href: "/projects/vectora/" };
+
 /**
- * Six engineering principles, transcribed verbatim from the approved website
- * copy master. Each card on the About page links to its anchored section on
+ * Six engineering principles in engineering-first order (owner decision,
+ * January 2027). Each card on the About page links to its anchored section on
  * /principles/.
  */
 export const principles: Principle[] = [
   {
-    title: "Data quality first",
-    anchor: "data-quality-first",
+    title: "Requirements become executable contracts",
+    anchor: "executable-requirements",
     excerpt:
-      "I validate the source and preserve its provenance before I publish metrics or build dashboards.",
+      "A requirement is only implemented when a specification, an interface and a test can show it.",
     whatILookFor:
-      "I look for a clear description of incoming data, fields that must be present, valid units and dates, duplicate-handling rules and a distinction between a rejected record and one accepted after review. A dashboard cannot rescue ambiguous inputs after they have been silently normalized.",
+      "I look for a requirement that can be turned into a specification, an interface and a test: what the software must do, what it must refuse and how someone will know it works.",
     whyItMatters:
-      "Healthcare and population-health metrics depend on the source population and the meaning of each record. Missing identifiers, suppression flags and inconsistent measurements can change an apparent result without any visible application error.",
+      "Healthcare requirements arrive as workflow descriptions, not technical specifications. If a requirement never becomes an executable contract, whether it was implemented becomes a matter of opinion.",
     howIAssessIt:
-      "I inspect validation rules, source snapshots, accepted and quarantined counts, explicit denominators and the audit trail for review decisions. I ask whether the same source file can be processed again without generating duplicate published data.",
+      "I trace each requirement to the API contract, validation rule or acceptance test that enforces it, and check that the test fails when the behaviour is broken.",
     whereMyWorkShowsIt:
-      "In MedLattice, I use ten documented quality rules, SHA-256 source provenance, idempotent imports and reviewed exceptions. In VECTORA’s locally tested pipeline, I retain partial-run status and counted quarantines rather than silently dropping rejected records.",
-    related: [
-      { label: "MedLattice", href: "/projects/medlattice/" },
-      { label: "VECTORA", href: "/projects/vectora/" },
-    ],
+      "At Atlanai AI I convert healthcare workflow requirements into technical specifications and acceptance criteria. MedLattice's ten named validation rules and MedCode's benchmark tasks each began as written requirements with explicit expected behaviour.",
+    related: [relatedExperience, relatedMedlattice, relatedMedcode],
   },
   {
-    title: "Interoperability with limits",
-    anchor: "interoperability-with-limits",
+    title: "Clear boundaries and maintainable architecture",
+    anchor: "clear-application-boundaries",
     excerpt:
-      "I document exactly which data standards, resource types and exchange operations a system supports.",
+      "Frontend, backend and database responsibilities stay separated, so a change stays local.",
     whatILookFor:
-      "I look for a precise statement of supported data structures, reference relationships, terminology assumptions and excluded operations. Interoperability should describe an actual exchange contract rather than an entire standard named on a technology list.",
+      "I look for frontend, backend and database responsibilities that are separated cleanly, with narrow interfaces between modules so that a change stays local.",
     whyItMatters:
-      "Clinical systems can produce well-formed data that another system misreads because context, identifiers or resource relationships differ. Geographic analytics has a similar problem when indicator definitions do not match across regions or time periods.",
+      "Applications that mix interface logic, business rules and persistence become expensive to change and hard to test. Clear boundaries are what let a team modify one part without breaking another.",
     howIAssessIt:
-      "I compare generated resources with documented schemas, inspect local references and record which search, write and terminology operations are out of scope. For public-health data, I check whether denominators, geography and reporting periods are truly comparable.",
+      "I review module structure, API contracts and data-access layers, and check that service functions can be tested without the interface or the database.",
     whereMyWorkShowsIt:
-      "MedLattice implements structurally validated Patient, Observation, DiagnosticReport and Bundle exports within a bounded FHIR R4 subset. VECTORA’s local implementation separates UK local-area indicators from World Bank national comparisons and rejects invalid mixing.",
-    related: [
-      { label: "MedLattice", href: "/projects/medlattice/" },
-      { label: "VECTORA", href: "/projects/vectora/" },
-    ],
+      "MedLattice is a modular monolith with distinct authentication, import, validation, review, FHIR and audit modules behind a FastAPI service layer. MedCode places a command-line interface, an API and a dashboard over one canonical record. This portfolio separates typed content from its components.",
+    related: [relatedMedlattice, relatedMedcode],
   },
   {
-    title: "Evidence over assertion",
-    anchor: "evidence-over-assertion",
-    excerpt:
-      "I prefer repeatable tests, immutable artifacts and versioned measurements to unsupported claims of quality.",
-    whatILookFor:
-      "I look for clear acceptance criteria, executable tests, stable inputs and a link between a reported outcome and the code version that produced it. A confident description of a feature is not the same as evidence that it works.",
-    whyItMatters:
-      "A software change can appear correct on one example and still break edge cases, access controls or prior behavior. Evaluation systems also need independent criteria so the software being judged cannot simply define its own success.",
-    howIAssessIt:
-      "I review unit, integration, API and browser test coverage, versioned fixtures, failure records and environment qualifications. I distinguish tests run now from results recorded earlier, and I report what was not exercised.",
-    whereMyWorkShowsIt:
-      "MedCode’s benchmark uses deterministic verdicts and independently controlled oracles. MedLattice records test and performance evidence against a named public commit. VECTORA’s engineering report lists locally executed suites separately from unexecuted GitHub CI and Docker checks.",
-    related: [
-      { label: "MedCode Assurance Lab", href: "/projects/medcode-assurance-lab/" },
-      { label: "MedLattice", href: "/projects/medlattice/" },
-      { label: "VECTORA", href: "/projects/vectora/" },
-    ],
-  },
-  {
-    title: "Security at the server",
+    title: "Security enforced at the server",
     anchor: "security-at-the-server",
     excerpt:
-      "I enforce authorization and input constraints where they cannot be bypassed by changing the client.",
+      "Authentication, authorisation and validation live where requests actually read or change data.",
     whatILookFor:
-      "I look for authorization checks at the point where a request can actually read or change data. I also examine whether validation, rate and resource limits, execution restrictions and session handling are enforced independently of the browser.",
+      "I look for authentication, authorisation and input validation enforced where requests actually read or change data, independently of anything the interface hides.",
     whyItMatters:
-      "Hiding a control in the interface is not a security boundary. A direct API call, malformed request or untrusted code sample may bypass assumptions made by the front end.",
+      "A control that exists only in the interface is not a security boundary. A direct API call or a malformed request bypasses whatever the frontend assumed.",
     howIAssessIt:
-      "I inspect role checks, request validation, audit events, resource restrictions and tests that exercise denied behavior. I distinguish documented controls from a completed penetration test or external security audit.",
+      "I inspect role checks, request validation, audit events and the tests that exercise denied behaviour, and I distinguish documented controls from an external security audit.",
     whereMyWorkShowsIt:
-      "MedLattice uses server-side roles and audited review actions. MedCode restricts execution to reviewed trusted samples and keeps general patch execution disabled. I do not describe either project as externally security-certified.",
-    related: [
-      { label: "MedLattice", href: "/projects/medlattice/" },
-      { label: "MedCode Assurance Lab", href: "/projects/medcode-assurance-lab/" },
-    ],
+      "MedLattice enforces server-side roles and audited review actions. MedCode restricts execution to reviewed trusted samples and keeps general patch execution disabled. At Atlanai AI I define acceptance criteria for authentication and access boundaries. None of this work is described as externally security-certified.",
+    related: [relatedMedlattice, relatedMedcode, relatedExperience],
   },
   {
-    title: "Reproducibility",
-    anchor: "reproducibility",
+    title: "Testing and evidence before release",
+    anchor: "evidence-over-assertion",
     excerpt:
-      "I keep fixtures, hashes, configurations and evaluation procedures traceable so results can be independently checked.",
+      "Automated tests, a recorded result tied to a commit and a pipeline that runs them first.",
     whatILookFor:
-      "I look for versioned inputs, deterministic fixtures, documented dependencies and repeatable commands. I want another engineer to understand the assumptions behind an output and identify what changed between runs.",
+      "I look for automated tests that cover units, APIs and browser flows, a recorded result tied to a specific commit and environment, and a pipeline that runs them before release.",
     whyItMatters:
-      "Test counts, performance numbers and analytical results lose meaning when their source data or execution environment cannot be identified. In healthcare analytics, a changed data release can alter apparent trends even when the application code has not changed.",
+      "A change can look correct on one example and still break an edge case, an access rule or earlier behaviour. A confident description of a feature is not evidence that it works.",
     howIAssessIt:
-      "I review hashes, dependency locks, release manifests, seed handling, committed schemas, build instructions and recorded environments. I separate an executable script from a test that has actually been run on the intended infrastructure.",
+      "I review test coverage, recorded results, environment qualifiers and CI status, and I report what was not exercised and when the evidence was recorded.",
     whereMyWorkShowsIt:
-      "MedLattice records byte-exact source snapshots and seeded synthetic data. MedCode uses hash-pinned tasks and immutable evaluation records. VECTORA’s local report documents raw-capture hashes, source-aware runs and reproducible demonstration data.",
-    related: [
-      { label: "MedLattice", href: "/projects/medlattice/" },
-      { label: "MedCode Assurance Lab", href: "/projects/medcode-assurance-lab/" },
-      { label: "VECTORA", href: "/projects/vectora/" },
-    ],
+      "MedLattice and MedCode document their test counts against named public commits. VECTORA's GitHub Actions workflow runs backend, frontend, deployed end-to-end and secret-scan jobs on every push, and this portfolio's own build runs lint, type checks and hundreds of browser tests before deployment.",
+    related: [relatedMedlattice, relatedMedcode, relatedVectora],
   },
   {
-    title: "Honest AI evaluation",
-    anchor: "honest-ai-evaluation",
+    title: "Bounded healthcare interoperability",
+    anchor: "interoperability-with-limits",
     excerpt:
-      "I measure what a model or coding agent actually did, including failures, invalid runs and limitations.",
+      "State exactly which resources, operations and standards a system supports, and which it does not.",
     whatILookFor:
-      "I look for a precise task definition, controlled inputs, independent acceptance rules and failure categories that do not disappear into an average score. I want to know what a model or coding agent actually did, not how convincingly its output was described.",
+      "I look for a precise statement of which resources, operations and standards a system supports, and which it does not.",
     whyItMatters:
-      "A plausible clinical answer may be factually wrong, and a passing example may conceal broken data integrity or access control. An evaluation system also needs to recognize invalid runs rather than reporting them as ordinary failures or successes.",
+      "Healthcare systems exchange records that are well formed but misread because identifiers, units or context differ. A format label is not proof of interoperability.",
     howIAssessIt:
-      "I inspect reference criteria, task manifests, deterministic verdict policies, held-out or negative-control cases and immutable records. I compare repeated runs and document which protected assets or tests were unavailable during a particular verification session.",
+      "I compare produced resources against their schemas, check references and test the supported operations end to end, then record the exclusions.",
     whereMyWorkShowsIt:
-      "My GenMD role involved clinical AI benchmarks, error analysis and automated scoring. MedCode Assurance Lab documents 12 healthcare software tasks, four verdict categories and 52 recorded sanitized replays. I report the difference between original full-suite results and partial independent re-verification.",
-    related: [
-      { label: "MedCode Assurance Lab", href: "/projects/medcode-assurance-lab/" },
-      { label: "Experience", href: "/experience/" },
-    ],
+      "MedLattice validates a bounded FHIR R4 subset of Patient, Observation and DiagnosticReport resources and documents that FHIR search, write and terminology services are out of scope. At eHealth Africa I documented DHIS2-compatible field-mapping discrepancies rather than assuming compatibility.",
+    related: [relatedMedlattice, relatedExperience],
+  },
+  {
+    title: "Traceability and honest limits",
+    anchor: "traceability-and-honest-limits",
+    excerpt:
+      "Every result traces back to its inputs, its code version and its environment; limits are stated.",
+    whatILookFor:
+      "I look for records that trace every result back to its inputs, its code version and its environment, and for documentation that states what is unverified.",
+    whyItMatters:
+      "Test counts and reports lose their meaning when the data, code and environment behind them cannot be identified. Stating limits is part of engineering quality, not an apology for it.",
+    howIAssessIt:
+      "I review source hashes, migration history, recorded environments and the limitation sections of each project, and separate executed checks from documented intentions.",
+    whereMyWorkShowsIt:
+      "MedLattice archives byte-exact source files with SHA-256 hashes. VECTORA keeps immutable raw snapshots and content hashes for every indicator series. Each case study on this site states its release and implementation limits.",
+    related: [relatedMedlattice, relatedVectora, relatedMedcode],
   },
 ];
 
-/** Principles page copy, transcribed verbatim from the copy master. */
 export const principlesPage = {
   h1: "What I look for in a system",
   introduction:
-    "I evaluate software through data integrity, bounded contracts, recorded evidence, server-enforced security, reproducibility and honest assessment of AI-generated behavior. These principles help me understand not only whether a system works, but how its behavior can be explained and checked.",
+    "These are the engineering principles I apply when I design, build and review healthcare software. Each one is tied to a specific decision or a documented result in my work, so it can be checked rather than simply agreed with.",
   backLabel: "Back to About",
 } as const;

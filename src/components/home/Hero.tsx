@@ -62,7 +62,7 @@ export function Hero() {
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
             <div>
               <p className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-gold-light">
-                {profile.location} &middot; Engineering Portfolio
+                {profile.location} &middot; Software Engineering Portfolio
               </p>
               <h1 id="hero-name" className="mt-4 text-hero text-ink">
                 {profile.heroName}
@@ -83,7 +83,7 @@ export function Hero() {
                   href="/projects/"
                   className="rounded-md bg-rose-action px-5 py-3 text-base font-semibold text-white transition-colors duration-150 hover:bg-rose"
                 >
-                  Explore Projects
+                  Explore Software Projects
                 </Link>
                 <Link
                   href="/experience/"
