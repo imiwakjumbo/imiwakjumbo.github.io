@@ -167,11 +167,14 @@
       transition: none !important;
     }
 
-    /* Hero orbital light: stop the continuous movement entirely. The panel
-       keeps its static pink-to-yellow gradient border as the tasteful
-       highlight, and all hero content remains immediately visible. */
-    .hero-orbit {
+    /* Perimeter lights: stop the travelling segments and show a subtle
+       static illuminated border on the hero panel and the portrait frame. */
+    .perimeter-light__moving {
       display: none !important;
+    }
+
+    .perimeter-light__static {
+      display: inline !important;
     }
   }
 }
@@ -527,89 +530,197 @@
 }
 
 /*
- * Hero orbital backlight: a concentrated light traveling clockwise around the
- * panel perimeter (see HeroOrbitLight.tsx for the geometry and coordination).
- * All layers share one dash-offset animation; stroke lengths are percentages
- * of the path because pathLength=100 normalises the responsive path.
+ * Perimeter lights (see ui/PerimeterLight.tsx). One SVG per framed element,
+ * sized in pixels to that element's border box, stroked by layered dash
+ * segments that share a single stroke-dashoffset animation. pathLength=100
+ * makes dash units percentages of the perimeter, so the light moves at a
+ * constant speed, corners included. `--len` (set at measure time) is a
+ * segment's length; the negative delay places it so it ends exactly at the
+ * reference point behind the head, with no start-up gap.
  */
-.hero-orbit {
+.perimeter-light {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 0;
+  height: 0;
+  overflow: visible;
   pointer-events: none;
 }
 
-.hero-orbit-path {
+.perimeter-light path {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  animation: hero-orbit-dash 10.5s linear infinite backwards;
 }
 
-@keyframes hero-orbit-dash {
+/* Static border shown only under prefers-reduced-motion. */
+.perimeter-light__static {
+  display: none;
+  stroke-width: 1.5px;
+}
+
+.perimeter-light__moving {
+  animation: perimeter-dash var(--dur) linear infinite;
+  animation-delay: calc(var(--dur) * (var(--len) / 100 - 1));
+}
+
+@keyframes perimeter-dash {
   from {
-    stroke-dashoffset: 100;
-  }
-  to {
     stroke-dashoffset: 0;
   }
+  to {
+    stroke-dashoffset: -100;
+  }
 }
 
-/* Wide, softly blurred diffusion that penetrates the panel surface. */
-.hero-orbit-glow {
-  stroke: #ff5c93;
-  stroke-width: 64px;
-  filter: blur(22px);
-  opacity: 0.12;
+/* Colour of the light over one revolution (portrait RGB backlight). */
+@keyframes perimeter-stroke {
+  0% {
+    stroke: #ff5c93;
+  }
+  28% {
+    stroke: #3fd6ff;
+  }
+  55% {
+    stroke: #a78bfa;
+  }
+  80% {
+    stroke: #ffd98a;
+  }
+  100% {
+    stroke: #ff5c93;
+  }
 }
 
-.hero-orbit-glow-warm {
-  stroke: #ffe27a;
-  stroke-width: 30px;
-  filter: blur(12px);
-  opacity: 0.16;
+@keyframes perimeter-stroke-head {
+  0% {
+    stroke: #ffd1e2;
+  }
+  28% {
+    stroke: #d4f6ff;
+  }
+  55% {
+    stroke: #e6ddff;
+  }
+  80% {
+    stroke: #fff1cf;
+  }
+  100% {
+    stroke: #ffd1e2;
+  }
 }
 
-/* Fading trail: yellow-white at the head, reddish pink farther back. */
-.hero-orbit-trail-1 {
-  stroke: #fff5d8;
-  stroke-width: 3.2px;
-  opacity: 0.95;
+/*
+ * Hero panel: warm candlelight. A wide soft halo and a tighter glow, four
+ * nested trail segments (pink tail through amber to gold, each adding a
+ * quarter of the trail intensity for a linear fade) and a warm white head.
+ */
+.panel-light__halo {
+  stroke: #ffd27a;
+  stroke-width: 22px;
+  filter: blur(16px);
+  opacity: 0.2;
 }
 
-.hero-orbit-trail-2 {
-  stroke: #ffe27a;
-  stroke-width: 3px;
-  opacity: 0.7;
+.panel-light__glow {
+  stroke: #ffe9a8;
+  stroke-width: 8px;
+  filter: blur(5px);
+  opacity: 0.5;
 }
 
-.hero-orbit-trail-3 {
-  stroke: #ff5c93;
+.panel-light__trail {
   stroke-width: 2.6px;
-  opacity: 0.45;
 }
 
-.hero-orbit-trail-4 {
+.panel-light__trail--tail {
   stroke: #ff5c93;
-  stroke-width: 2.2px;
+  opacity: 0.14;
+}
+
+.panel-light__trail--far {
+  stroke: #ffb86b;
+  opacity: 0.17;
+}
+
+.panel-light__trail--near {
+  stroke: #ffe27a;
   opacity: 0.22;
 }
 
-/* Star-like head: a soft warm halo around a bright yellow-white core. */
-.hero-orbit-head-halo {
-  stroke: #ffe27a;
-  stroke-width: 13px;
-  filter: blur(7px);
-  opacity: 0.55;
+.panel-light__trail--core {
+  stroke: #fff0c2;
+  opacity: 0.34;
 }
 
-.hero-orbit-head {
-  stroke: #fff5d8;
-  stroke-width: 4.6px;
-  filter: blur(0.6px);
-  opacity: 0.98;
+.panel-light__head {
+  stroke: #fff7e0;
+  stroke-width: 3.4px;
+  filter: blur(0.4px);
+  opacity: 1;
+}
+
+.panel-light__static {
+  opacity: 0.5;
+}
+
+/*
+ * Portrait frame: RGB workstation backlight, slightly brighter than the panel
+ * light. Every moving layer animates its stroke colour along the same clock
+ * as its dash pattern, so the hue shifts smoothly around the frame and fades
+ * along the trail; the head uses lighter tints of the same four colours.
+ */
+.portrait-light .perimeter-light__moving {
+  animation:
+    perimeter-dash var(--dur) linear infinite,
+    perimeter-stroke var(--dur) linear infinite;
+}
+
+.portrait-light__halo {
+  stroke-width: 16px;
+  filter: blur(12px);
+  opacity: 0.5;
+}
+
+.portrait-light__glow {
+  stroke-width: 6px;
+  filter: blur(3px);
+  opacity: 0.9;
+}
+
+.portrait-light__trail {
+  stroke-width: 2.8px;
+}
+
+.portrait-light__trail--tail {
+  opacity: 0.24;
+}
+
+.portrait-light__trail--far {
+  opacity: 0.28;
+}
+
+.portrait-light__trail--near {
+  opacity: 0.34;
+}
+
+.portrait-light__trail--core {
+  opacity: 0.46;
+}
+
+.portrait-light__head {
+  stroke-width: 3.2px;
+  opacity: 1;
+  animation:
+    perimeter-dash var(--dur) linear infinite,
+    perimeter-stroke-head var(--dur) linear infinite;
+}
+
+.portrait-light__static {
+  opacity: 0.75;
+  stroke-width: 1.6px;
 }
 
 /*

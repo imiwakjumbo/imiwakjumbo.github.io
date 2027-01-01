@@ -11,6 +11,7 @@
     "verify:content": "node scripts/verify-content.mjs",
     "verify:export": "node scripts/verify-export.mjs",
     "verify:links": "node scripts/verify-links.mjs",
+    "verify:perimeter": "node scripts/verify-perimeter.mjs",
     "test:e2e": "playwright test",
     "verify": "npm run lint && npm run typecheck && npm run verify:content && npm run build && npm run verify:export && npm run verify:links && npm run test:e2e"
   },

@@ -70,6 +70,7 @@ npm run verify:content  # content, privacy and asset integrity checks
 npm run build         # static export to out/
 npm run verify:export   # route, metadata, asset and published-text checks
 npm run verify:links    # internal and external link checks
+npm run verify:perimeter  # geometric check that the hero and portrait lights follow their borders (needs the static server)
 npm run test:e2e      # Playwright desktop and mobile suites against out/
 npm run verify        # everything above in order
 ```
@@ -89,6 +90,21 @@ derivatives, and no additional image files. Export checks confirm the canonical
 identity on the homepage and About page, the category order, linked project
 repositories, the neutral publications placeholder and the noindex status of the
 archived compatibility page.
+
+## Perimeter lights
+
+The hero panel has a warm light travelling clockwise around its border (12 s per
+revolution) and the hero portrait has an RGB backlight around its frame (7.5 s).
+Both use `src/components/ui/PerimeterLight.tsx`: an SVG sized in pixels to the
+framed element's measured border box, one rounded-rectangle path at the
+element's real corner radius, and layered dash segments animated by a single
+`stroke-dashoffset` keyframe. A ResizeObserver re-measures on layout changes.
+Under `prefers-reduced-motion` the moving segments are replaced by a static
+illuminated border. The Playwright suite asserts that each light's path stays on
+its element's border at 320 to 1440 px and visits all four sides clockwise;
+`scripts/verify-perimeter.mjs` reports the same measurements from the command
+line and `scripts/capture-perimeter.mjs` saves eight animation phases for visual
+review.
 
 ## Deployment
 

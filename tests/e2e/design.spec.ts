@@ -245,170 +245,323 @@ test.describe("VECTORA card banner", () => {
   });
 });
 
-test.describe("hero orbital backlight", () => {
-  test("orbit begins on load and loops continuously in 9 to 12 seconds", async ({ page }) => {
-    await page.goto("/");
-    const orbit = page.locator(".hero-orbit");
-    await expect(orbit).toBeAttached();
-    const head = orbit.locator(".hero-orbit-head");
-    const animation = await head.evaluate((node) => {
-      const computed = window.getComputedStyle(node);
-      return {
-        name: computed.animationName,
-        duration: computed.animationDuration,
-        iterationCount: computed.animationIterationCount,
-        timing: computed.animationTimingFunction,
+type LightGeometry = {
+  boxDelta: number;
+  maxDeviation: number;
+  width: number;
+  height: number;
+};
+
+/** Measures a perimeter light against the border box of its element. */
+async function measureLight(
+  page: import("@playwright/test").Page,
+  svgSelector: string,
+  targetSelector: string,
+  inset: number
+): Promise<LightGeometry> {
+  return page.evaluate(
+    ([svgSel, targetSel, insetPx]) => {
+      const svg = document.querySelector(svgSel) as SVGSVGElement;
+      const target = document.querySelector(targetSel) as HTMLElement;
+      const path = svg.querySelector("[data-layer]") as SVGPathElement;
+      const s = svg.getBoundingClientRect();
+      const t = target.getBoundingClientRect();
+      const radius = parseFloat(getComputedStyle(target).borderTopLeftRadius) || 0;
+      const total = path.getTotalLength();
+      const signedDistance = (px: number, py: number) => {
+        const r = Math.min(radius, t.width / 2, t.height / 2);
+        const cx = Math.min(Math.max(px, r), t.width - r);
+        const cy = Math.min(Math.max(py, r), t.height - r);
+        return Math.hypot(px - cx, py - cy) - r;
       };
-    });
-    expect(animation.name).toBe("hero-orbit-dash");
-    expect(animation.iterationCount).toBe("infinite");
-    expect(animation.timing).toContain("linear");
-    const seconds = parseFloat(animation.duration);
-    expect(seconds).toBeGreaterThanOrEqual(9);
-    expect(seconds).toBeLessThanOrEqual(12);
-  });
-
-  test("the light travels: the dash offset changes over time", async ({ page }) => {
-    await page.goto("/");
-    const head = page.locator(".hero-orbit-head");
-    const read = () => head.evaluate((node) => window.getComputedStyle(node).strokeDashoffset);
-    const first = parseFloat(await read());
-    await page.waitForTimeout(700);
-    const second = parseFloat(await read());
-    await page.waitForTimeout(700);
-    const third = parseFloat(await read());
-    // The offset decreases continuously while the light advances.
-    expect(second).toBeLessThan(first);
-    expect(third).toBeLessThan(second);
-  });
-
-  test("all layers follow the same responsive rounded-rect path", async ({ page }) => {
-    await page.goto("/");
-    const paths = page.locator(".hero-orbit path");
-    await expect(paths).toHaveCount(8);
-    const info = await paths.first().evaluate((node) => {
-      const path = node as SVGPathElement;
-      const box = path.getBoundingClientRect();
+      let maxDeviation = 0;
+      for (let i = 0; i < 200; i += 1) {
+        const point = path.getPointAtLength((i / 200) * total);
+        maxDeviation = Math.max(maxDeviation, Math.abs(signedDistance(point.x, point.y) + insetPx));
+      }
       return {
-        d: path.getAttribute("d"),
-        pathLength: path.getAttribute("pathLength"),
-        width: box.width,
-        height: box.height,
+        boxDelta: Math.max(
+          Math.abs(s.left - t.left),
+          Math.abs(s.top - t.top),
+          Math.abs(s.width - t.width),
+          Math.abs(s.height - t.height)
+        ),
+        maxDeviation,
+        width: t.width,
+        height: t.height,
       };
-    });
-    // A real rounded-rect path was written for the live panel geometry.
-    expect(info.d).toContain("M");
-    expect(info.d).toContain("A");
-    expect(info.pathLength).toBe("100");
-    expect(info.width).toBeGreaterThan(200);
-    expect(info.height).toBeGreaterThan(200);
-    // Every layer carries the same geometry.
-    const dList = await paths.evaluateAll((nodes) =>
-      nodes.map((node) => (node as SVGPathElement).getAttribute("d"))
-    );
-    expect(new Set(dList).size).toBe(1);
-  });
+    },
+    [svgSelector, targetSelector, inset]
+  );
+}
 
-  test("head is brighter than the trail and the palette stays pink and yellow", async ({
+/** Walks one revolution with the animations paused and returns the side visited at each phase. */
+async function walkRevolution(page: import("@playwright/test").Page, svgSelector: string, phases: number) {
+  return page.evaluate(
+    ([svgSel, count]) => {
+      const svg = document.querySelector(svgSel) as SVGSVGElement;
+      const moving = [...svg.querySelectorAll(".perimeter-light__moving")];
+      // The head is always the last painted layer.
+      const head = moving[moving.length - 1] as SVGPathElement;
+      const path = svg.querySelector("[data-layer]") as SVGPathElement;
+      const total = path.getTotalLength();
+      const duration = parseFloat(getComputedStyle(head).animationDuration);
+      const t = svg.getBoundingClientRect();
+      const animations = moving.flatMap((node) => node.getAnimations());
+      animations.forEach((animation) => animation.pause());
+      const sides: string[] = [];
+      for (let k = 0; k < count; k += 1) {
+        animations.forEach((animation) => {
+          animation.currentTime = (k / count) * duration * 1000 + 1;
+        });
+        const offset = parseFloat(getComputedStyle(head).strokeDashoffset);
+        const units = ((-offset % 100) + 100) % 100;
+        const point = path.getPointAtLength((units / 100) * total);
+        const distances = { T: point.y, R: t.width - point.x, B: t.height - point.y, L: point.x };
+        sides.push(
+          (Object.entries(distances).sort((a, b) => a[1] - b[1])[0] as [string, number])[0]
+        );
+      }
+      animations.forEach((animation) => animation.play());
+      return { duration, sides };
+    },
+    [svgSelector, phases]
+  );
+}
+
+const PORTRAIT_FRAME = ".hero-portrait > div > div.relative.overflow-hidden";
+
+/** Waits until both lights have been measured against their elements. */
+async function lightsReady(page: import("@playwright/test").Page) {
+  await page.waitForFunction(
+    () =>
+      [...document.querySelectorAll(".perimeter-light")].filter((node) =>
+        node.hasAttribute("viewBox")
+      ).length === 2
+  );
+}
+
+test.describe("perimeter lights", () => {
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    test(`panel and portrait lights coincide with their borders at ${width}px`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      const page = await context.newPage();
+      await page.goto("/");
+    await lightsReady(page);
+      await lightsReady(page);
+      await expect(page.locator(".perimeter-light.panel-light")).toBeAttached();
+      await expect(page.locator(".perimeter-light.portrait-light")).toBeAttached();
+      const panel = await measureLight(page, ".perimeter-light.panel-light", ".hero-panel", 0.5);
+      expect(panel.boxDelta, "panel light box equals the panel border box").toBeLessThanOrEqual(0.6);
+      expect(panel.maxDeviation, "panel path stays on the border line").toBeLessThanOrEqual(1);
+      const portrait = await measureLight(
+        page,
+        ".perimeter-light.portrait-light",
+        PORTRAIT_FRAME,
+        -1
+      );
+      expect(portrait.boxDelta, "portrait light box equals the frame border box").toBeLessThanOrEqual(0.6);
+      expect(portrait.maxDeviation, "portrait path stays just outside the frame edge").toBeLessThanOrEqual(1);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+      await context.close();
+    });
+  }
+
+  test("both lights travel clockwise through the top, right, bottom and left sides", async ({
     page,
   }) => {
     await page.goto("/");
-    const layers = await page.locator(".hero-orbit path").evaluateAll((nodes) =>
-      nodes.map((node) => {
-        const computed = window.getComputedStyle(node);
-        return { stroke: computed.stroke, opacity: computed.opacity, cls: node.className.baseVal };
-      })
-    );
-    const byClass = (cls: string) => layers.find((l) => l.cls.split(/\s+/).includes(cls))!;
-    const head = byClass("hero-orbit-head");
-    const trail = byClass("hero-orbit-trail-4");
-    // Bright yellow-white head, pink trail, no rainbow colours.
-    expect(head.stroke).toBe("rgb(255, 245, 216)");
-    expect(trail.stroke).toBe("rgb(255, 92, 147)");
-    expect(parseFloat(head.opacity)).toBeGreaterThan(parseFloat(trail.opacity));
-    for (const layer of layers) {
-      expect(["rgb(255, 245, 216)", "rgb(255, 226, 122)", "rgb(255, 92, 147)"]).toContain(
-        layer.stroke
-      );
+    await lightsReady(page);
+    const panel = await walkRevolution(page, ".perimeter-light.panel-light", 16);
+    expect(panel.duration).toBeGreaterThanOrEqual(10);
+    expect(panel.duration).toBeLessThanOrEqual(14);
+    const portrait = await walkRevolution(page, ".perimeter-light.portrait-light", 16);
+    expect(portrait.duration).toBeGreaterThanOrEqual(6);
+    expect(portrait.duration).toBeLessThanOrEqual(9);
+    for (const [name, walk] of [
+      ["panel", panel],
+      ["portrait", portrait],
+    ] as const) {
+      const visits = ["T", "R", "B", "L"].map((side) => walk.sides.indexOf(side));
+      expect(visits.every((index) => index >= 0), `${name} light visits every side`).toBe(true);
+      expect(
+        visits.every((index, i, all) => i === 0 || index > all[i - 1]!),
+        `${name} light visits the sides clockwise`
+      ).toBe(true);
     }
   });
 
-  test("the glow layer bleeds beneath the panel surface and behind the content", async ({
+  test("the lights animate continuously with linear timing", async ({ page }) => {
+    await page.goto("/");
+    await lightsReady(page);
+    for (const selector of [".panel-light__head", ".portrait-light__head"]) {
+      const animation = await page.locator(selector).evaluate((node) => {
+        const computed = window.getComputedStyle(node);
+        return {
+          names: computed.animationName,
+          timing: computed.animationTimingFunction,
+          iteration: computed.animationIterationCount,
+        };
+      });
+      expect(animation.names.split(",")[0]?.trim()).toBe("perimeter-dash");
+      expect(animation.timing).toContain("linear");
+      expect(animation.iteration).toContain("infinite");
+    }
+    const read = () =>
+      page.locator(".panel-light__head").evaluate((node) =>
+        parseFloat(window.getComputedStyle(node).strokeDashoffset)
+      );
+    const first = await read();
+    await page.waitForTimeout(600);
+    expect(await read()).not.toBe(first);
+  });
+
+  test("panel light is warm candlelight and the portrait light cycles RGB colours", async ({
     page,
   }) => {
     await page.goto("/");
-    const glow = page.locator(".hero-orbit-glow");
-    const info = await glow.evaluate((node) => {
-      const computed = window.getComputedStyle(node);
-      return {
-        strokeWidth: computed.strokeWidth,
-        blur: computed.filter,
-        opacity: computed.opacity,
-      };
-    });
-    expect(parseFloat(info.strokeWidth)).toBeGreaterThanOrEqual(40);
-    expect(info.blur).toContain("blur");
-    expect(parseFloat(info.opacity)).toBeLessThanOrEqual(0.2);
-    // The decorative layer never intercepts pointer events.
-    const pointerEvents = await page
-      .locator(".hero-orbit")
-      .evaluate((node) => window.getComputedStyle(node).pointerEvents);
-    expect(pointerEvents).toBe("none");
+    await lightsReady(page);
+    const panelStrokes = await page
+      .locator(".perimeter-light.panel-light .perimeter-light__moving")
+      .evaluateAll((nodes) => nodes.map((node) => window.getComputedStyle(node).stroke));
+    const warm = new Set([
+      "rgb(255, 210, 122)",
+      "rgb(255, 233, 168)",
+      "rgb(255, 92, 147)",
+      "rgb(255, 184, 107)",
+      "rgb(255, 226, 122)",
+      "rgb(255, 240, 194)",
+      "rgb(255, 247, 224)",
+    ]);
+    for (const stroke of panelStrokes) {
+      expect(warm.has(stroke), `unexpected panel light colour ${stroke}`).toBe(true);
+    }
+    const portrait = await page
+      .locator(".perimeter-light.portrait-light .perimeter-light__moving")
+      .evaluateAll((nodes) =>
+        nodes.map((node) => ({
+          names: window.getComputedStyle(node).animationName,
+          stroke: window.getComputedStyle(node).stroke,
+        }))
+      );
+    expect(portrait.length).toBe(7);
+    for (const layer of portrait) {
+      expect(layer.names).toContain("perimeter-dash");
+      expect(layer.names).toContain("perimeter-stroke");
+    }
+    const keyframes = await page.evaluate(() =>
+      [...document.styleSheets]
+        .flatMap((sheet) => {
+          try {
+            return [...sheet.cssRules];
+          } catch {
+            return [];
+          }
+        })
+        .filter((rule): rule is CSSKeyframesRule => rule instanceof CSSKeyframesRule)
+        .filter((rule) => rule.name.startsWith("perimeter-stroke"))
+        .flatMap((rule) => [...rule.cssRules].map((frame) => (frame as CSSKeyframeRule).style.stroke))
+    );
+    for (const colour of ["rgb(255, 92, 147)", "rgb(63, 214, 255)", "rgb(167, 139, 250)", "rgb(255, 217, 138)"]) {
+      expect(keyframes, `RGB palette includes ${colour}`).toContain(colour);
+    }
   });
 
-  test("hero content stays above the orbit and fully readable", async ({ page }) => {
+  test("no light exists outside the hero panel and portrait frame", async ({ page }) => {
     await page.goto("/");
-    const heading = page.getByRole("heading", { level: 1, name: "IMIWAK JUMBO" });
-    const orbitBox = await page.locator(".hero-orbit").boundingBox();
-    const headingBox = await heading.boundingBox();
-    expect(orbitBox).not.toBeNull();
-    expect(headingBox).not.toBeNull();
-    // The heading paints above the decorative orbit layer.
-    const zIndex = await heading.evaluate((node) => {
-      let element = node;
-      while (element && element.tagName !== "DIV") {
-        element = element.parentElement;
-      }
-      return element ? window.getComputedStyle(element).zIndex : "auto";
-    });
-    expect(zIndex).not.toBe("0");
-    await expect(heading).toBeVisible();
+    await lightsReady(page);
+    expect(await page.locator(".hero-orbit").count()).toBe(0);
+    const lights = await page.locator(".perimeter-light").evaluateAll((nodes) =>
+      nodes.map((node) => ({
+        cls: node.getAttribute("class"),
+        parent: node.parentElement?.getAttribute("class") ?? "",
+      }))
+    );
+    expect(lights).toHaveLength(2);
+    expect(lights[0]!.cls).toContain("panel-light");
+    expect(lights[0]!.parent).toContain("hero-panel");
+    expect(lights[1]!.cls).toContain("portrait-light");
+    expect(lights[1]!.parent).toContain("max-w-[400px]");
+    // Every light sits inside the hero panel's box (halo may bleed a little).
+    const panel = await page.locator(".hero-panel").boundingBox();
+    for (const selector of [".perimeter-light.panel-light", ".perimeter-light.portrait-light"]) {
+      const box = await page.locator(selector).boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.x).toBeGreaterThanOrEqual(panel!.x - 1);
+      expect(box!.y).toBeGreaterThanOrEqual(panel!.y - 1);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(panel!.x + panel!.width + 1);
+      expect(box!.y + box!.height).toBeLessThanOrEqual(panel!.y + panel!.height + 1);
+    }
   });
 
-  test("reduced motion stops the orbit and keeps the panel complete", async ({ browser }) => {
+  test("lights never intercept pointers and content paints above them", async ({ page }) => {
+    await page.goto("/");
+    await lightsReady(page);
+    for (const selector of [".perimeter-light.panel-light", ".perimeter-light.portrait-light"]) {
+      expect(
+        await page.locator(selector).evaluate((node) => window.getComputedStyle(node).pointerEvents)
+      ).toBe("none");
+      await expect(page.locator(selector)).toHaveAttribute("aria-hidden", "true");
+    }
+    const heading = page.getByRole("heading", { level: 1, name: "IMIWAK JUMBO" });
+    const top = await heading.evaluate((node) => {
+      const r = node.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + 40, r.top + r.height / 2);
+      return hit?.closest("svg") ? "svg" : (hit?.tagName ?? "none");
+    });
+    expect(top).not.toBe("svg");
+    // The photograph, not the light, is the topmost element on the frame edge.
+    await page.locator(PORTRAIT_FRAME).scrollIntoViewIfNeeded();
+    const frameHit = await page.evaluate((selector) => {
+      const frame = document.querySelector(selector) as HTMLElement;
+      const r = frame.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + 3);
+      return hit?.tagName;
+    }, PORTRAIT_FRAME);
+    expect(frameHit).toBe("IMG");
+  });
+
+  test("lights realign when the viewport is resized", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await lightsReady(page);
+    await page.setViewportSize({ width: 820, height: 900 });
+    await page.waitForTimeout(400);
+    const panel = await measureLight(page, ".perimeter-light.panel-light", ".hero-panel", 0.5);
+    expect(panel.boxDelta).toBeLessThanOrEqual(0.6);
+    expect(panel.maxDeviation).toBeLessThanOrEqual(1);
+    expect(panel.width).toBeLessThan(1000);
+  });
+
+  test("reduced motion stops the lights and shows static illuminated borders", async ({
+    browser,
+  }) => {
     const context = await browser.newContext({
       viewport: { width: 1440, height: 900 },
       reducedMotion: "reduce",
     });
     const page = await context.newPage();
     await page.goto("/");
-    // The moving light is removed entirely; the static gradient border of the
-    // hero panel remains as the tasteful highlight.
-    await expect(page.locator(".hero-orbit")).toBeHidden();
-    const panel = page.locator(".hero-panel");
-    await expect(panel).toBeVisible();
-    await expect(panel.getByRole("heading", { level: 1, name: "IMIWAK JUMBO" })).toBeVisible();
-    await expect(panel.locator(".role-badge").first()).toBeVisible();
+    await lightsReady(page);
+    for (const selector of [".perimeter-light.panel-light", ".perimeter-light.portrait-light"]) {
+      await expect(page.locator(`${selector} .perimeter-light__moving`).first()).toBeHidden();
+      await expect(page.locator(`${selector} .perimeter-light__static`)).toBeVisible();
+    }
+    const running = await page.evaluate(
+      () => document.getAnimations().filter((a) => a.playState === "running").length
+    );
+    expect(running).toBe(0);
+    await expect(page.locator(".hero-panel").getByRole("heading", { level: 1 })).toBeVisible();
     await context.close();
   });
 
-  test("orbit works at mobile widths without overflow", async ({ browser }) => {
-    const context = await browser.newContext({
-      viewport: { width: 320, height: 800 },
-      isMobile: true,
-      hasTouch: true,
-    });
-    const page = await context.newPage();
-    await page.goto("/");
-    const animation = await page
-      .locator(".hero-orbit-head")
-      .evaluate((node) => window.getComputedStyle(node).animationName);
-    expect(animation).toBe("hero-orbit-dash");
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-    await context.close();
+  test("the About page portrait has no backlight", async ({ page }) => {
+    await page.goto("/about/");
+    await expect(page.locator('img[src*="imiwak-office"]')).toBeVisible();
+    expect(await page.locator(".perimeter-light").count()).toBe(0);
   });
 });
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HeroOrbitLight } from "@/components/home/HeroOrbitLight";
+import { HeroPanelLight } from "@/components/home/HeroPanelLight";
 import { PortraitFrame } from "@/components/ui/PortraitFrame";
 import { TechnologyChip } from "@/components/ui/TechnologyChip";
 import { heroPortrait } from "@/content/assets";
@@ -57,8 +57,8 @@ export function Hero() {
   return (
     <section id="top" aria-labelledby="hero-name" className="overflow-hidden">
       <div className="mx-auto max-w-[1200px] px-5 pb-14 pt-12 md:px-8 md:pb-20 md:pt-16 lg:pb-24 lg:pt-20">
-        <div className="hero-panel p-6 sm:p-8 md:p-10 lg:p-12">
-          <HeroOrbitLight />
+        <div className="hero-panel relative p-6 sm:p-8 md:p-10 lg:p-12">
+          <HeroPanelLight />
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
             <div>
               <p className="font-sans text-xs font-semibold uppercase tracking-[0.14em] text-gold-light">
@@ -143,7 +143,7 @@ export function Hero() {
             </div>
 
             <div className="hero-portrait mx-auto lg:justify-self-end">
-              <PortraitFrame asset={heroPortrait} accent="rose" />
+              <PortraitFrame asset={heroPortrait} accent="rose" backlight="rgb" />
             </div>
           </div>
         </div>
